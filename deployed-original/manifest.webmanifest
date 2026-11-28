@@ -1,0 +1,10 @@
+{
+  "name": "Dhruv Sharma",
+  "short_name": "Dhruv Sharma",
+  "description": "Portfolio of Dhruv Sharma",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6efe4",
+  "theme_color": "#f6efe4",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
