@@ -1,0 +1,22 @@
+node_modules
+dist
+dist-ssr
+preview
+*.local
+
+.env
+.env.*
+!.env.example
+
+# Runtime database and uploaded images
+server/data
+server/uploads
+*.db
+*.db-wal
+*.db-shm
+
+.DS_Store
+Thumbs.db
+*.log
+
+.vercel
