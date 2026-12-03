@@ -122,6 +122,83 @@ export const blogPosts = [
     ],
   },
 
+  // Vishwas Sanitary Website — full content taken from `Vishwas_Sanitary_Website_Blog.pdf`.
+  {
+    slug: "vishwas-sanitary-website",
+    title: "Vishwas Sanitary Website",
+    author: "Dhruv Sharma",
+    tagline:
+      "How I built a business website for a local sanitary shop using an AI coding agent.",
+    excerpt:
+      "A clean, animated multi-page website for Vishwas Sanitary and Fancy Items, a local sanitary shop in Pundri, Kaithal. Built with React, Node.js and an AI coding agent.",
+    image: "/img/project-1.png",
+    imageAlt: "Vishwas Sanitary Website",
+    tag: "Web Development",
+    href: "/blog/vishwas-sanitary-website",
+    // Source file this card was built from.
+    pdfHref: "/blogs/Vishwas_Sanitary_Website_Blog.pdf",
+
+    // Links shown at the top of the detail page: live website + GitHub repo.
+    links: [
+      { label: "Live Demo", href: "https://vishwas-sanitary-web.vercel.app/" },
+      {
+        label: "GitHub repo",
+        href: "https://github.com/dhruvsrma0025-blip/vishwas-sanitary",
+      },
+    ],
+
+    goal:
+      "Vishwas Sanitary and Fancy Items is a shop on Pai Road, Pundri (Kaithal, Haryana) selling sanitary ware, bathroom fittings, taps, showers, pipes and fancy items. The shop had no online presence, so I wanted to build a clean, animated, multi-page website where customers can see the products, find the shop and call directly. It was also a chance to see how far I could go by building a real business project with AI tools.",
+
+    tool: {
+      name: "OpenCode (AI agent) in VS Code",
+      details:
+        "OpenCode is an AI coding agent you run inside VS Code. A detailed prompt is given to it and it builds the multi-page site; you iterate in smaller prompts, fix one page or section at a time, then push to GitHub and deploy on Vercel. Built with React and Node.js.",
+    },
+
+    builtWith: ["React", "Node.js", "OpenCode (AI agent) in VS Code", "Vercel"],
+
+    whatIDid: [
+      "Collected the shop details (name, location, contact numbers, product range) and planned the pages: Home, About Us, Gallery and Contact.",
+      "Wrote a detailed prompt and gave it to the OpenCode agent inside VS Code to build the multi-page site with React and Node.js.",
+      "Added smooth animations, a responsive layout and click-to-call buttons for both shop phone numbers.",
+      'Added SEO details (title, description, keywords, social preview tags) so the shop can be found for searches like "sanitary shop in Pundri".',
+      "Pushed the project to GitHub and deployed it live on Vercel.",
+    ],
+
+    difficulties: [
+      {
+        problem: "The AI did not build everything correctly from one big prompt.",
+        solution: "I broke the work into smaller prompts and fixed one page or section at a time.",
+      },
+      {
+        problem: "The website needed to look professional and match a sanitary business.",
+        solution: "I chose a clean navy-blue theme, tested different layouts and refined the design step by step.",
+      },
+      {
+        problem: "Layout broke on some phone screen sizes.",
+        solution: "I tested on mobile and desktop and fixed spacing, images and the menu until it worked on both.",
+      },
+      {
+        problem: "The site must be easy to find on Google.",
+        solution: "I added proper titles, descriptions and keywords for the shop and the Pundri, Kaithal area.",
+      },
+    ],
+
+    learned: [
+      "Clear, specific prompts give much better results. Being specific saves time.",
+      "A real business website needs planning first: pages, content and contact details should be ready before building.",
+      "AI is a good helper, but I still need to understand the project and decide what is right.",
+      "Always test on both desktop and mobile, and check the live link after deploying.",
+    ],
+
+    // The PDF's screenshot slots are empty placeholders; only use the existing
+    // project image already in `public/img`.
+    screenshots: [
+      { src: "/img/project-1.png", alt: "Vishwas Sanitary Website", caption: "" },
+    ],
+  },
+
   // 2-6. Placeholder cards — same structure, fill in the details later.
   ...["Placeholder Card 1", "Placeholder Card 2", "Placeholder Card 3", "Placeholder Card 4", "Placeholder Card 5"].map(
     (title, index) => ({
