@@ -1,3 +1,11 @@
+# Public portfolio is indexable; keep admin + API out of search results.
+# Admin pages also emit <meta name="robots" content="noindex, nofollow">.
+
+User-agent: *
+Disallow: /admin
+Disallow: /api
+
+# Social link-preview bots may read everything for rich cards.
 User-agent: LinkedInBot
 Allow: /
 
@@ -25,5 +33,4 @@ Allow: /
 User-agent: Discordbot
 Allow: /
 
-User-agent: *
-Disallow: /
+Sitemap: https://portfolio-website-9fa.app.orvisai.com/sitemap.xml

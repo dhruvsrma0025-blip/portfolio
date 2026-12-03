@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360" role="img" aria-label="Snake Game placeholder image">
+  <rect width="640" height="360" fill="#fdf6e3"/>
+  <rect x="24" y="24" width="592" height="312" rx="16" fill="#fffdf7" stroke="#d9d2c2" stroke-width="2"/>
+  <g stroke="#ece5d4" stroke-width="1">
+    <line x1="24" y1="108" x2="616" y2="108"/>
+    <line x1="24" y1="192" x2="616" y2="192"/>
+    <line x1="24" y1="276" x2="616" y2="276"/>
+    <line x1="176" y1="24" x2="176" y2="336"/>
+    <line x1="328" y1="24" x2="328" y2="336"/>
+    <line x1="480" y1="24" x2="480" y2="336"/>
+  </g>
+  <!-- snake body -->
+  <g fill="#3a9d5d">
+    <rect x="96" y="128" width="48" height="48" rx="8"/>
+    <rect x="144" y="128" width="48" height="48" rx="8"/>
+    <rect x="192" y="128" width="48" height="48" rx="8"/>
+    <rect x="192" y="176" width="48" height="48" rx="8"/>
+    <rect x="192" y="224" width="48" height="48" rx="8"/>
+    <rect x="240" y="224" width="48" height="48" rx="8"/>
+  </g>
+  <!-- snake head -->
+  <rect x="48" y="128" width="48" height="48" rx="10" fill="#2b7d46"/>
+  <circle cx="62" cy="144" r="4" fill="#fff"/>
+  <circle cx="80" cy="144" r="4" fill="#fff"/>
+  <!-- food -->
+  <circle cx="360" cy="200" r="16" fill="#d64541"/>
+  <rect x="358" y="176" width="4" height="12" rx="2" fill="#5a8a3c"/>
+</svg>

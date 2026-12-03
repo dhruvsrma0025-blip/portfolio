@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", system-ui, sans-serif;
+  --font-body: "Satoshi", system-ui, sans-serif;
+  --font-marker: "Caveat", cursive;
+  --font-pixel: "Press Start 2P", system-ui, sans-serif;
+
+  --color-canvas: oklch(96% 0.015 75);
+  --color-ink: oklch(17% 0.02 30);
+  --color-accent: oklch(34% 0.13 25);
+  --color-paper: oklch(99% 0.01 70);
+
+  --text-3xl--line-height: 1.2;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-canvas);
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    overscroll-behavior: contain;
+  }
+}
+
+@layer components {
+  .corkboard {
+    background-color: var(--color-accent);
+    background-image: radial-gradient(#170c0a2e 1px, #0000 1px);
+    background-size: 4px 4px;
+  }
+
+  .film-strip {
+    background-color: var(--color-accent);
+    position: relative;
+  }
+
+  .film-strip::before,
+  .film-strip::after {
+    content: "";
+    background-image: radial-gradient(
+      circle,
+      var(--color-canvas) 5px,
+      transparent 5.5px
+    );
+    background-position: 10px;
+    background-repeat: repeat-x;
+    background-size: 34px 28px;
+    height: 28px;
+    position: absolute;
+    left: 0;
+    right: 0;
+  }
+
+  .film-strip::before {
+    top: 0;
+  }
+
+  .film-strip::after {
+    bottom: 0;
+  }
+
+  .grain {
+    position: relative;
+  }
+
+  .grain::after {
+    content: "";
+    pointer-events: none;
+    opacity: 0.5;
+    mix-blend-mode: overlay;
+    background-image: radial-gradient(#fcfcfc80 0.5px, #0000 0.5px);
+    background-size: 3px 3px;
+    position: absolute;
+    inset: 0;
+  }
+
+  .paper-note {
+    background: var(--color-paper);
+    box-shadow:
+      0 10px 24px -8px #170c0a59,
+      0 2px 6px #170c0a26;
+  }
+
+  .reveal {
+    transform: translateY(0) scale(1) rotate(var(--reveal-rot, 0deg));
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0s);
+  }
+
+  .reveal:not(.is-visible) {
+    transform: translateY(44px) scale(0.96) rotate(var(--reveal-rot, 0deg));
+  }
+
+  .ribbon {
+    background: var(--color-accent);
+    clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 50% 100%, 0% 70%);
+    position: relative;
+  }
+
+  .stamp-circle {
+    background: var(--color-accent);
+    border-radius: 50%;
+    justify-content: center;
+    align-items: center;
+    display: flex;
+    box-shadow: 0 6px 16px #170c0a59;
+  }
+
+  .star-sticker {
+    filter: drop-shadow(0 3px 6px oklch(17% 0.02 30 / 0.35));
+  }
+
+  .tape {
+    opacity: 0.92;
+    background: repeating-linear-gradient(
+      45deg,
+      #e3d5c2cc,
+      #e3d5c2cc 6px,
+      #d3c5b2b3 6px,
+      #d3c5b2b3 12px
+    );
+    width: 90px;
+    height: 26px;
+    position: absolute;
+    box-shadow: 0 1px 3px #170c0a4d;
+  }
+
+  .torn-bottom {
+    clip-path: polygon(
+      0% 0%,
+      100% 0%,
+      100% 92%,
+      96% 96%,
+      91% 92%,
+      86% 97%,
+      81% 93%,
+      76% 98%,
+      71% 92%,
+      66% 96%,
+      61% 91%,
+      56% 97%,
+      51% 93%,
+      46% 98%,
+      41% 92%,
+      36% 96%,
+      31% 91%,
+      26% 97%,
+      21% 93%,
+      16% 98%,
+      11% 92%,
+      6% 96%,
+      0% 92%
+    );
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translate(-50%);
+  }
+}
+
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}

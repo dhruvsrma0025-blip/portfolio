@@ -1,5 +1,9 @@
 {
   "buildCommand": "npm run build",
-  "installCommand": "rm -f package-lock.json && npm install",
-  "outputDirectory": "dist"
+  "installCommand": "npm install",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
+  ]
 }

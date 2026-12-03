@@ -1,0 +1,1464 @@
+/* ==========================================================================
+   Public portfolio additions + theme palettes
+   Loaded after index.css so the admin-selected theme can override the
+   Tailwind theme variables without changing the original scrapbook layout.
+   ========================================================================== */
+
+:root {
+  --pf-shadow-soft: 0 18px 40px -24px oklch(0.17 0.02 30 / 0.55);
+  --pf-shadow-card: 0 24px 50px -30px oklch(0.17 0.02 30 / 0.6);
+  --pf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:root[data-theme="gold"] {
+  --color-canvas: oklch(96.5% 0.018 85);
+  --color-ink: oklch(20% 0.028 65);
+  --color-accent: oklch(43% 0.105 72);
+  --color-paper: oklch(99.2% 0.012 85);
+}
+
+:root[data-theme="forest"] {
+  --color-canvas: oklch(96% 0.014 132);
+  --color-ink: oklch(19% 0.025 152);
+  --color-accent: oklch(37% 0.075 157);
+  --color-paper: oklch(99% 0.011 125);
+}
+
+:root[data-theme="ocean"] {
+  --color-canvas: oklch(96% 0.013 230);
+  --color-ink: oklch(20% 0.03 242);
+  --color-accent: oklch(38% 0.078 238);
+  --color-paper: oklch(99% 0.009 225);
+}
+
+:root[data-theme="plum"] {
+  --color-canvas: oklch(96% 0.015 330);
+  --color-ink: oklch(19% 0.028 320);
+  --color-accent: oklch(38% 0.095 332);
+  --color-paper: oklch(99% 0.01 330);
+}
+
+:root[data-theme="mono"] {
+  --color-canvas: oklch(95.5% 0 0);
+  --color-ink: oklch(16% 0 0);
+  --color-accent: oklch(29% 0 0);
+  --color-paper: oklch(99% 0 0);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+section[id] {
+  scroll-margin-top: 1.5rem;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+
+/* --------------------------------------------------------------------------
+   About
+   -------------------------------------------------------------------------- */
+
+.pf-about-intro {
+  max-width: 28rem;
+  margin-top: 1.25rem;
+  font-family: var(--font-marker);
+  font-size: clamp(1.25rem, 2.6vw, 1.6rem);
+  line-height: 1.35;
+  color: var(--color-canvas);
+  opacity: 0.92;
+}
+
+.pf-about-socials {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .pf-about-socials {
+    justify-content: flex-start;
+  }
+}
+
+.pf-about-social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid color-mix(in oklab, var(--color-canvas) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-paper) 9%, transparent);
+  color: var(--color-canvas);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    translate 0.2s var(--pf-ease);
+}
+
+.pf-about-social svg {
+  flex: none;
+  opacity: 0.85;
+}
+
+.pf-about-social:hover {
+  translate: 0 -2px;
+  border-color: color-mix(in oklab, var(--color-canvas) 55%, transparent);
+  background: var(--color-paper);
+  color: var(--color-accent);
+}
+
+.pf-about-social:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   Skills
+   -------------------------------------------------------------------------- */
+
+.pf-skills-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .pf-skills-layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .pf-skills-layout {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.pf-skill-paper {
+  min-height: 17rem;
+  padding: 2.15rem 1.7rem 2.3rem;
+  border-radius: 3px;
+}
+
+.pf-skill-paper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px dashed color-mix(in oklab, var(--color-ink) 22%, transparent);
+}
+
+.pf-skill-count {
+  display: inline-grid;
+  min-width: 1.85rem;
+  height: 1.85rem;
+  place-items: center;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pf-skill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  margin-top: 1.35rem;
+  padding: 0;
+  list-style: none;
+}
+
+.pf-skill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+}
+
+.pf-skill-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--color-ink);
+}
+
+.pf-skill-meta span:last-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.pf-skill-track {
+  height: 0.42rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+.pf-skill-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklab, var(--color-accent) 82%, var(--color-ink)),
+      var(--color-accent)
+    );
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 15%, transparent);
+  transition: width 0.9s var(--pf-ease);
+}
+
+.pf-skills-photo-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 0.5rem 0 0;
+}
+
+@media (min-width: 1080px) {
+  .pf-skills-photo-wrap {
+    grid-column: 1 / -1;
+    margin-top: 0.75rem;
+  }
+}
+
+.pf-skills-photo {
+  display: block;
+  width: min(100%, 18rem);
+  border-radius: 3px;
+  box-shadow: var(--pf-shadow-card);
+}
+
+/* --------------------------------------------------------------------------
+   Projects
+   -------------------------------------------------------------------------- */
+
+.pf-projects-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 72rem;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+@media (min-width: 760px) {
+  .pf-projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.pf-project-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 2rem 1.35rem 1.45rem;
+  border-radius: 5px;
+  box-shadow: var(--pf-shadow-card);
+  transition:
+    box-shadow 0.35s var(--pf-ease),
+    scale 0.35s var(--pf-ease);
+}
+
+@media (min-width: 640px) {
+  .pf-project-card {
+    padding: 2.15rem 1.55rem 1.55rem;
+  }
+}
+
+.pf-project-card:hover {
+  scale: 1.008;
+  box-shadow:
+    0 30px 60px -28px oklch(0.17 0.02 30 / 0.72),
+    0 4px 12px oklch(0.17 0.02 30 / 0.22);
+}
+
+.pf-project-thumb {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid color-mix(in oklab, var(--color-canvas) 25%, transparent);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--color-ink) 22%, var(--color-accent));
+}
+
+.pf-project-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf-project-thumb a {
+  display: block;
+  height: 100%;
+}
+
+.pf-project-placeholder {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  color: color-mix(in oklab, var(--color-canvas) 70%, transparent);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pf-project-featured {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: oklch(0.8 0.13 82);
+  color: oklch(0.2 0.03 65);
+  box-shadow: 0 4px 12px oklch(0.17 0.02 30 / 0.35);
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.pf-project-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 1.15rem;
+}
+
+.pf-project-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.pf-project-heading h3 {
+  line-height: 1.15;
+}
+
+.pf-project-heading span {
+  flex: none;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.pf-project-desc {
+  margin-top: 0.7rem;
+  color: color-mix(in oklab, var(--color-canvas) 82%, transparent);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.65;
+}
+
+.pf-project-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+}
+
+.pf-project-tech span {
+  padding: 0.26rem 0.55rem;
+  border: 1px solid color-mix(in oklab, var(--color-canvas) 24%, transparent);
+  border-radius: 999px;
+  color: color-mix(in oklab, var(--color-canvas) 82%, transparent);
+  font-family: var(--font-body);
+  font-size: 0.64rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.pf-project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.15rem;
+}
+
+.pf-project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid color-mix(in oklab, var(--color-canvas) 30%, transparent);
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--color-paper) 8%, transparent);
+  color: var(--color-canvas);
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.pf-project-link:hover {
+  background: var(--color-paper);
+  color: var(--color-accent);
+}
+
+.pf-project-link:focus-visible {
+  outline: 2px solid var(--color-paper);
+  outline-offset: 2px;
+}
+
+.pf-project-link.is-muted {
+  border-style: dashed;
+  opacity: 0.65;
+}
+
+.pf-project-link.is-muted:hover {
+  background: transparent;
+  color: var(--color-canvas);
+}
+
+/* --------------------------------------------------------------------------
+   Education
+   -------------------------------------------------------------------------- */
+
+.pf-education-years {
+  color: color-mix(in oklab, var(--color-accent) 80%, var(--color-ink));
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Contact
+   -------------------------------------------------------------------------- */
+
+.pf-honeypot {
+  position: absolute !important;
+  left: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.pf-contact-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+  padding: 1.6rem 1.25rem;
+  border: 1px solid color-mix(in oklab, oklch(0.55 0.12 150) 35%, transparent);
+  border-radius: 3px;
+  background: color-mix(in oklab, oklch(0.72 0.1 150) 14%, var(--color-paper));
+  color: oklch(0.34 0.08 150);
+  text-align: center;
+}
+
+.pf-contact-success svg {
+  color: oklch(0.48 0.12 150);
+}
+
+.pf-contact-success p {
+  max-width: 22rem;
+  font-family: var(--font-body);
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--color-ink) 78%, transparent);
+}
+
+.pf-contact-again {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid color-mix(in oklab, oklch(0.48 0.12 150) 40%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: oklch(0.34 0.08 150);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.pf-contact-again:hover {
+  background: oklch(0.48 0.12 150);
+  color: var(--color-paper);
+}
+
+.pf-contact-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid color-mix(in oklab, oklch(0.55 0.17 28) 35%, transparent);
+  border-radius: 3px;
+  background: color-mix(in oklab, oklch(0.7 0.12 30) 12%, var(--color-paper));
+  color: oklch(0.4 0.14 28);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.pf-contact-error svg {
+  flex: none;
+  margin-top: 0.1rem;
+}
+
+.pf-contact-error a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pf-footer-sep {
+  margin: 0 0.45rem;
+  opacity: 0.55;
+}
+
+.pf-admin-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color 0.2s ease;
+}
+
+.pf-admin-link:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+/* --------------------------------------------------------------------------
+   Small screen polish
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 480px) {
+  .pf-skill-paper {
+    padding: 1.9rem 1.35rem 2rem;
+  }
+
+  .pf-project-card {
+    padding-inline: 1.15rem;
+  }
+
+  .pf-project-heading {
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Local preview fallbacks
+
+   `npm run preview:local` reuses the Tailwind stylesheet compiled from the
+   original deployed site. Utilities introduced after that snapshot are not in
+   it, so the handful that affect layout are declared here. A normal Vite build
+   generates the same rules itself; these declarations are harmless duplicates.
+   -------------------------------------------------------------------------- */
+
+.inline-flex {
+  display: inline-flex;
+}
+
+.w-14 {
+  width: 3.5rem;
+}
+
+.border-\(--color-canvas\)\/40 {
+  border-color: color-mix(in oklab, var(--color-canvas) 40%, transparent);
+}
+
+.disabled\:cursor-wait:disabled {
+  cursor: wait;
+}
+
+.disabled\:opacity-70:disabled {
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pf-about-social,
+  .pf-project-card,
+  .pf-skill-fill,
+  .pf-project-link {
+    transition: none;
+  }
+}
+
+
+/* ----------------------------- Blog page ---------------------------------- */
+.pf-blog {
+  background: var(--color-canvas);
+  min-height: 100vh;
+  padding: clamp(6rem, 14vh, 9rem) 1.5rem 5rem;
+}
+
+.pf-blog-inner {
+  margin: 0 auto;
+  max-width: 72rem;
+}
+
+.pf-blog-kicker {
+  color: var(--color-accent);
+  font-family: var(--font-marker, inherit);
+  font-size: 1.5rem;
+  margin: 0 0 0.25rem;
+}
+
+.pf-blog-title {
+  color: var(--color-ink);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(2.75rem, 8vw, 5rem);
+  letter-spacing: -0.02em;
+  line-height: 0.9;
+  margin: 0;
+}
+
+.pf-blog-intro {
+  color: color-mix(in oklch, var(--color-ink) 75%, transparent);
+  font-size: 1.05rem;
+  margin: 1rem 0 0;
+  max-width: 40rem;
+}
+
+.pf-blog-grid {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  margin-top: 2.5rem;
+}
+
+.pf-blog-card {
+  background: var(--color-paper, #fff);
+  border: 2px solid color-mix(in oklch, var(--color-ink) 12%, transparent);
+  border-radius: 0.5rem;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-decoration: none;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+a.pf-blog-card:hover,
+a.pf-blog-card:focus-visible {
+  box-shadow: 0 10px 30px color-mix(in oklch, var(--color-ink) 18%, transparent);
+  transform: translateY(-4px);
+}
+
+a.pf-blog-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pf-blog-card-media {
+  aspect-ratio: 16 / 9;
+  background: color-mix(in oklch, var(--color-ink) 8%, var(--color-paper, #fff));
+  overflow: hidden;
+  width: 100%;
+}
+
+.pf-blog-card-media img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.pf-blog-card-noimg {
+  align-items: center;
+  color: var(--color-accent);
+  display: flex;
+  font-family: var(--font-display, inherit);
+  font-size: 3rem;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.pf-blog-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+
+.pf-blog-card-meta {
+  align-items: center;
+  color: color-mix(in oklch, var(--color-ink) 55%, transparent);
+  display: flex;
+  font-size: 0.75rem;
+  gap: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.pf-blog-tag {
+  background: color-mix(in oklch, var(--color-accent) 18%, transparent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  font-weight: 700;
+  padding: 0.15rem 0.6rem;
+}
+
+.pf-blog-card-title {
+  color: var(--color-ink);
+  font-family: var(--font-display, inherit);
+  font-size: 1.35rem;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.pf-blog-card-excerpt {
+  color: color-mix(in oklch, var(--color-ink) 72%, transparent);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.pf-blog-empty {
+  background: var(--color-paper, #fff);
+  border: 2px dashed color-mix(in oklch, var(--color-ink) 20%, transparent);
+  border-radius: 0.5rem;
+  color: color-mix(in oklch, var(--color-ink) 70%, transparent);
+  margin-top: 2.5rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.pf-blog-empty code {
+  background: color-mix(in oklch, var(--color-ink) 8%, transparent);
+  border-radius: 0.25rem;
+  padding: 0.1rem 0.35rem;
+}
+
+
+/* --------------------------- Blog post page -------------------------------- */
+.pf-blog-post-inner {
+  max-width: 52rem;
+}
+
+.pf-blog-back {
+  color: var(--color-accent);
+  display: inline-block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  text-decoration: none;
+}
+
+.pf-blog-back:hover,
+.pf-blog-back:focus-visible {
+  text-decoration: underline;
+}
+
+.pf-blog-post-article {
+  background: var(--color-paper, #fff);
+  border: 2px solid color-mix(in oklch, var(--color-ink) 12%, transparent);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+/* Top image section */
+.pf-blog-post-hero {
+  aspect-ratio: 16 / 9;
+  background: color-mix(in oklch, var(--color-ink) 8%, var(--color-paper, #fff));
+  overflow: hidden;
+  width: 100%;
+}
+
+.pf-blog-post-hero img {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.pf-blog-post-header {
+  border-bottom: 1px solid color-mix(in oklch, var(--color-ink) 12%, transparent);
+  padding: 1.75rem 1.75rem 1.5rem;
+}
+
+.pf-blog-post-meta {
+  align-items: center;
+  color: color-mix(in oklch, var(--color-ink) 55%, transparent);
+  display: flex;
+  font-size: 0.75rem;
+  gap: 0.75rem;
+  letter-spacing: 0.04em;
+  margin: 0.5rem 0 0;
+  text-transform: uppercase;
+}
+
+.pf-blog-post-title {
+  color: var(--color-ink);
+  font-family: var(--font-display, inherit);
+  font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  margin: 0.5rem 0 0;
+}
+
+.pf-blog-post-tagline {
+  color: color-mix(in oklch, var(--color-ink) 72%, transparent);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  margin: 0.75rem 0 0;
+  max-width: 40rem;
+}
+
+/* Top links: game link + GitHub repo + PDF */
+.pf-blog-post-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.pf-blog-post-link {
+  border: 2px solid color-mix(in oklch, var(--color-accent) 45%, transparent);
+  border-radius: 999px;
+  color: var(--color-accent);
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 0.45rem 1.1rem;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.pf-blog-post-link:hover,
+.pf-blog-post-link:focus-visible {
+  background: color-mix(in oklch, var(--color-accent) 12%, transparent);
+}
+
+.pf-blog-post-link-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-paper, #fff);
+}
+
+.pf-blog-post-link-primary:hover,
+.pf-blog-post-link-primary:focus-visible {
+  background: color-mix(in oklch, var(--color-accent) 85%, var(--color-ink));
+  color: var(--color-paper, #fff);
+}
+
+.pf-blog-post-link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pf-blog-post-builtwith {
+  color: color-mix(in oklch, var(--color-ink) 60%, transparent);
+  font-size: 0.85rem;
+  margin: 1rem 0 0;
+}
+
+/* Sections */
+.pf-blog-post-section {
+  border-bottom: 1px solid color-mix(in oklch, var(--color-ink) 10%, transparent);
+  padding: 1.5rem 1.75rem;
+}
+
+.pf-blog-post-section:last-child {
+  border-bottom: none;
+}
+
+.pf-blog-post-section-title {
+  color: var(--color-accent);
+  font-family: var(--font-display, inherit);
+  font-size: 1.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.pf-blog-post-text {
+  color: color-mix(in oklch, var(--color-ink) 78%, transparent);
+  line-height: 1.6;
+  margin: 0 0 0.75rem;
+}
+
+.pf-blog-post-text:last-child {
+  margin-bottom: 0;
+}
+
+.pf-blog-post-list {
+  color: color-mix(in oklch, var(--color-ink) 78%, transparent);
+  line-height: 1.6;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.pf-blog-post-list li {
+  margin-bottom: 0.5rem;
+}
+
+.pf-blog-post-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* Difficulties + solutions table */
+.pf-blog-post-table-wrap {
+  overflow-x: auto;
+}
+
+.pf-blog-post-table {
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  width: 100%;
+}
+
+.pf-blog-post-table th,
+.pf-blog-post-table td {
+  border: 1px solid color-mix(in oklch, var(--color-ink) 15%, transparent);
+  line-height: 1.5;
+  padding: 0.65rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.pf-blog-post-table th {
+  background: color-mix(in oklch, var(--color-accent) 14%, transparent);
+  color: var(--color-ink);
+}
+
+.pf-blog-post-table tbody tr:nth-child(even) {
+  background: color-mix(in oklch, var(--color-ink) 4%, transparent);
+}
+
+.pf-blog-post-table td {
+  color: color-mix(in oklch, var(--color-ink) 78%, transparent);
+}
+
+/* Screenshots */
+.pf-blog-post-shots {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+}
+
+.pf-blog-post-shot {
+  margin: 0;
+}
+
+.pf-blog-post-shot img {
+  border: 1px solid color-mix(in oklch, var(--color-ink) 15%, transparent);
+  border-radius: 0.4rem;
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+.pf-blog-post-shot figcaption {
+  color: color-mix(in oklch, var(--color-ink) 60%, transparent);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 40rem) {
+  .pf-blog-post-header,
+  .pf-blog-post-section {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
+  }
+}
+
+
+/* "Read more" affordance on blog cards */
+.pf-blog-card-readmore {
+  align-self: flex-start;
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
+.pf-blog-card-readmore-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+a.pf-blog-card:hover .pf-blog-card-readmore-arrow,
+a.pf-blog-card:focus-visible .pf-blog-card-readmore-arrow {
+  transform: translateX(3px);
+}
+
+
+/* ---------------------- Clickable project cards --------------------------- */
+.pf-project-card-clickable {
+  cursor: pointer;
+}
+
+.pf-project-card-clickable:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.pf-project-card-clickable:hover .pf-project-thumb img {
+  transform: scale(1.05);
+}
+
+.pf-project-readmore {
+  align-self: flex-start;
+  background: transparent;
+  border: 1px solid color-mix(in oklab, var(--color-canvas) 35%, transparent);
+  border-radius: 999px;
+  color: var(--color-canvas);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin-top: 0.85rem;
+  padding: 0.5rem 1rem;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.pf-project-readmore:hover {
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  border-color: var(--color-accent);
+  color: var(--color-canvas);
+  transform: translateY(-1px);
+}
+
+.pf-project-readmore:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------- Project modal -------------------------------- */
+.pf-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(0.75rem, 4vw, 3rem);
+  background: color-mix(in oklab, black 55%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: pf-overlay-fade 0.2s ease both;
+}
+
+.pf-modal-overlay.is-closing {
+  animation: pf-overlay-fade-out 0.2s ease both;
+}
+
+.pf-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(56rem, 100%);
+  max-height: min(90vh, 60rem);
+  overflow: hidden;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 18%, transparent);
+  background: color-mix(in oklab, var(--color-paper, #fff) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  color: var(--color-ink);
+  box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.55);
+  animation: pf-modal-pop 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pf-modal.is-closing {
+  animation: pf-modal-pop-out 0.2s ease both;
+}
+
+.pf-modal-content {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pf-modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 18%, transparent);
+  background: color-mix(in oklab, var(--color-paper, #fff) 80%, transparent);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.pf-modal-close:hover {
+  background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  transform: scale(1.05);
+}
+
+.pf-modal-close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pf-modal-hero {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--color-ink) 12%, var(--color-paper, #fff));
+}
+
+.pf-modal-hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pf-modal-header {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 12%, transparent);
+}
+
+.pf-modal-title {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--color-ink);
+}
+
+.pf-modal-subtitle {
+  margin: 0.5rem 0 0;
+  color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  line-height: 1.45;
+}
+
+.pf-modal-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+}
+
+.pf-modal-tech span {
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  color: var(--color-ink);
+}
+
+.pf-modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.pf-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--color-accent) 45%, transparent);
+  color: var(--color-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.pf-modal-btn:hover {
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  transform: translateY(-1px);
+}
+
+.pf-modal-btn:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pf-modal-btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-paper, #fff);
+}
+
+.pf-modal-btn-primary:hover {
+  background: color-mix(in oklab, var(--color-accent) 85%, var(--color-ink));
+  color: var(--color-paper, #fff);
+}
+
+.pf-modal-body {
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+}
+
+.pf-modal-section + .pf-modal-section {
+  margin-top: 1.5rem;
+}
+
+.pf-modal-section-title {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-display, inherit);
+  font-size: 1.1rem;
+  color: var(--color-accent);
+}
+
+.pf-modal-text {
+  margin: 0;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--color-ink) 80%, transparent);
+}
+
+.pf-modal-list {
+  margin: 0;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+  color: color-mix(in oklab, var(--color-ink) 80%, transparent);
+}
+
+.pf-modal-list li {
+  margin-bottom: 0.45rem;
+}
+
+.pf-modal-list li:last-child {
+  margin-bottom: 0;
+}
+
+/* Difficulties + Solutions table */
+.pf-difficulty-table-wrap {
+  overflow-x: auto;
+}
+
+.pf-difficulty-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.pf-difficulty-table th,
+.pf-difficulty-table td {
+  border: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+  padding: 0.6rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.pf-difficulty-table th {
+  background: color-mix(in oklab, var(--color-accent) 14%, transparent);
+  color: var(--color-ink);
+}
+
+.pf-difficulty-table tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--color-ink) 4%, transparent);
+}
+
+.pf-difficulty-table td {
+  color: color-mix(in oklab, var(--color-ink) 78%, transparent);
+}
+
+/* Screenshots gallery */
+.pf-shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.pf-shot {
+  margin: 0;
+}
+
+.pf-shot-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+  border-radius: 0.4rem;
+  overflow: hidden;
+  background: none;
+  cursor: zoom-in;
+}
+
+.pf-shot-open img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.3s ease;
+}
+
+.pf-shot-open:hover img {
+  transform: scale(1.03);
+}
+
+.pf-shot-open:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.pf-shot figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.82rem;
+  color: color-mix(in oklab, var(--color-ink) 60%, transparent);
+}
+
+/* Lightbox */
+.pf-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 5vw, 4rem);
+  background: rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  cursor: zoom-out;
+  animation: pf-overlay-fade 0.2s ease both;
+}
+
+.pf-lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 0.4rem;
+}
+
+.pf-lightbox-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  border: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+  cursor: pointer;
+}
+
+.pf-lightbox-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Modal animations */
+@keyframes pf-overlay-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pf-overlay-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes pf-modal-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes pf-modal-pop-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
+/* Mobile: stack difficulty table into cards */
+@media (max-width: 640px) {
+  .pf-difficulty-table,
+  .pf-difficulty-table tbody,
+  .pf-difficulty-table tr,
+  .pf-difficulty-table td {
+    display: block;
+    width: 100%;
+  }
+  .pf-difficulty-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .pf-difficulty-table tr {
+    border: 1px solid color-mix(in oklab, var(--color-ink) 15%, transparent);
+    border-radius: 0.5rem;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+  .pf-difficulty-table td {
+    border: none;
+    border-bottom: 1px solid color-mix(in oklab, var(--color-ink) 10%, transparent);
+  }
+  .pf-difficulty-table td:last-child {
+    border-bottom: none;
+  }
+  .pf-difficulty-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: 700;
+    color: var(--color-accent);
+    margin-bottom: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-modal-overlay,
+  .pf-modal,
+  .pf-modal.is-closing,
+  .pf-modal-overlay.is-closing,
+  .pf-lightbox {
+    animation: none;
+  }
+}
