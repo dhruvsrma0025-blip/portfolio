@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    Public portfolio additions + theme palettes
    Loaded after index.css so the admin-selected theme can override the
    Tailwind theme variables without changing the original scrapbook layout.
@@ -1462,3 +1462,22 @@ a.pf-blog-card:focus-visible .pf-blog-card-readmore-arrow {
     animation: none;
   }
 }
+
+
+/* --- Blog additions: reading time, tags, author box, FAQs, markdown content --- */
+.pf-blog-reading-time { opacity: 0.75; }
+.pf-blog-updated { opacity: 0.75; }
+.pf-blog-post-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pf-blog-author-box { margin-top: 28px; padding: 14px 16px; border: 1px solid rgba(0,0,0,0.12); border-radius: 12px; display: flex; gap: 10px; align-items: baseline; }
+.pf-blog-author-box span { opacity: 0.7; font-size: 0.85rem; }
+.pf-blog-faqs { display: grid; gap: 10px; }
+.pf-blog-faq { border: 1px solid rgba(0,0,0,0.12); border-radius: 10px; padding: 10px 14px; }
+.pf-blog-faq summary { cursor: pointer; font-weight: 600; }
+.pf-blog-faq p { margin: 8px 0 2px; }
+.pf-blog-content { line-height: 1.7; }
+.pf-blog-content h2 { margin-top: 1.6em; }
+.pf-blog-content h3 { margin-top: 1.3em; }
+.pf-blog-content img.pf-blog-inline-image { max-width: 100%; height: auto; border-radius: 10px; margin: 12px 0; display: block; }
+.pf-blog-content img.is-broken { opacity: 0.55; }
+.pf-blog-content blockquote { border-left: 3px solid rgba(0,0,0,0.2); margin: 12px 0; padding: 4px 14px; opacity: 0.85; }
+.pf-blog-content code { background: rgba(0,0,0,0.06); padding: 1px 5px; border-radius: 5px; }

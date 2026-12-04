@@ -17,6 +17,8 @@ const AboutAdmin = lazy(() => import("./admin/pages/AboutAdmin"));
 const SkillsAdmin = lazy(() => import("./admin/pages/SkillsAdmin"));
 const EducationAdmin = lazy(() => import("./admin/pages/EducationAdmin"));
 const ProjectsAdmin = lazy(() => import("./admin/pages/ProjectsAdmin"));
+const BlogsAdmin = lazy(() => import("./admin/pages/BlogsAdmin"));
+const BlogEditor = lazy(() => import("./admin/pages/BlogEditor"));
 const MessagesAdmin = lazy(() => import("./admin/pages/MessagesAdmin"));
 const ContentAdmin = lazy(() => import("./admin/pages/ContentAdmin"));
 const SettingsAdmin = lazy(() => import("./admin/pages/SettingsAdmin"));
@@ -70,6 +72,9 @@ export default function App() {
               <Route path="skills" element={<SkillsAdmin />} />
               <Route path="education" element={<EducationAdmin />} />
               <Route path="projects" element={<ProjectsAdmin />} />
+              <Route path="blogs" element={<BlogsAdmin />} />
+              <Route path="blogs/new" element={<BlogEditor />} />
+              <Route path="blogs/:id" element={<BlogEditor />} />
               <Route path="messages" element={<MessagesAdmin />} />
               <Route path="content" element={<ContentAdmin />} />
               <Route path="settings" element={<SettingsAdmin />} />
