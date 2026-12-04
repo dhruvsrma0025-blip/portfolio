@@ -1,5 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
+  BookOpen,
   ExternalLink,
   FolderKanban,
   GraduationCap,
@@ -21,6 +22,7 @@ const navItems = [
   { to: "/admin/skills", label: "Skills", icon: Sparkles },
   { to: "/admin/education", label: "Education", icon: GraduationCap },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban },
+  { to: "/admin/blogs", label: "Blogs", icon: BookOpen },
   { to: "/admin/messages", label: "Contact Messages", icon: Mail, badge: true },
   { to: "/admin/settings", label: "Settings", icon: Settings },
   { to: "/admin/content", label: "Site Content", icon: LayoutTemplate },

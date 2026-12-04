@@ -1,4 +1,4 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 Instructions for AI coding agents working on this repository.
 
@@ -194,3 +194,35 @@ Remove the test database and uploads directory when finished.
   production build on an unrestricted machine.
 - `deployed-original/` is a frozen copy of the original hosted build. Do not
   edit it; it exists for visual comparison only.
+
+## Blog admin + Blog Agent
+
+- `/admin/blogs` — `src/admin/pages/BlogsAdmin.jsx` lists blogs; `/admin/blogs/new`
+  and `/admin/blogs/:id` — `src/admin/pages/BlogEditor.jsx`. Sidebar "Blogs".
+- `server/db.js` `blogs` table (SQLite) + `server/supabase/schema.sql`. Public
+  `/api/portfolio` includes `blogs` (published, or scheduled-and-due); public
+  `/blog` + `/blog/:slug` render admin blogs, falling back to `src/data/blogs.js`.
+- All 25 fields + size/image/publish rules + pre-publish checklist come from the
+  **Blog Agent Fields Guide**, implemented in `src/lib/blogRules.js` (shared
+  server + client) and `src/lib/markdown.js` (safe markdown). Field names match.
+- Admin CRUD API: `GET/POST /api/admin/blogs`, `GET/PUT/DELETE /api/admin/blogs/:id`.
+  Images: `POST /api/admin/blogs/upload` (JPG/PNG/WEBP only; client compresses
+  <300 KB; **only the image link is stored, never image data**; uploads in
+  `server/uploads`, pasted `https://` links supported; alt text required;
+  broken images show `public/img/blog-placeholder.svg`).
+- Publishing: status `draft`/`scheduled`/`published`; **Facts Checked tick
+  required to publish/schedule** (server-enforced); scheduled posts go live at
+  their datetime; slug unique + locked after publishing; publish date + updated
+  date automatic; reading time = words/200; canonical = own link; `noindex`
+  (Hide from Google); author name automatic. `GET /sitemap.xml` is dynamic.
+- **Blog Agent (AI)**: `server/blogAgent.js`, routes `POST /api/admin/blogs/agent/outline|write|fill-seo|field|check`
+  + `GET /api/admin/blogs/agent/status`, UI `src/admin/components/BlogAgentPanel.jsx`
+  + `src/admin/hooks/useBlogAgent.js`. Embeds every guide rule (Part 5). Buttons:
+  Generate Outline (approve first) → Write Full Blog, Fill SEO Fields,
+  Regenerate per field, Check My Blog. **AI only suggests; always Draft; never
+  publishes; never invents facts/experiences; internal links only to real
+  published blogs; every number/fact -> Facts to Check (unchecked); nothing is
+  written to the DB by agent endpoints.** Uses any OpenAI-compatible
+  chat-completions endpoint via server-only env: `BLOG_AGENT_API_KEY`,
+  `BLOG_AGENT_BASE_URL`, `BLOG_AGENT_MODEL`, `BLOG_AGENT_TIMEOUT_MS`. Without a
+  key the agent is disabled and manual editing still works.

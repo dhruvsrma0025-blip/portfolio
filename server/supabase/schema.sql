@@ -101,3 +101,36 @@ CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(created_at);
 CREATE INDEX IF NOT EXISTS idx_messages_read ON messages(is_read);
 CREATE INDEX IF NOT EXISTS idx_skills_order ON skills(sort_order);
 CREATE INDEX IF NOT EXISTS idx_projects_order ON projects(sort_order);
+
+-- Blogs (admin-managed blog posts; only image links are stored, never image data)
+CREATE TABLE IF NOT EXISTS blogs (
+  id BIGSERIAL PRIMARY KEY,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  meta_title TEXT NOT NULL DEFAULT '',
+  meta_description TEXT NOT NULL DEFAULT '',
+  excerpt TEXT NOT NULL DEFAULT '',
+  content TEXT NOT NULL DEFAULT '',
+  cover_image TEXT NOT NULL DEFAULT '',
+  image_alt TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT '',
+  tags TEXT NOT NULL DEFAULT '[]',
+  focus_keyword TEXT NOT NULL DEFAULT '',
+  experience_notes TEXT NOT NULL DEFAULT '[]',
+  target_reader TEXT NOT NULL DEFAULT '',
+  language TEXT NOT NULL DEFAULT 'English',
+  faqs TEXT NOT NULL DEFAULT '[]',
+  internal_links TEXT NOT NULL DEFAULT '[]',
+  facts_to_check TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'draft',
+  scheduled_at TEXT NOT NULL DEFAULT '',
+  facts_checked BOOLEAN NOT NULL DEFAULT FALSE,
+  noindex BOOLEAN NOT NULL DEFAULT FALSE,
+  author_name TEXT NOT NULL DEFAULT '',
+  published_at TEXT NOT NULL DEFAULT '',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_blogs_status ON blogs(status);
+CREATE INDEX IF NOT EXISTS idx_blogs_published ON blogs(published_at);

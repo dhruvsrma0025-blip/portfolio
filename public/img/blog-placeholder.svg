@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Image placeholder">
+  <rect width="1200" height="630" fill="#efe9dc"/>
+  <rect x="60" y="60" width="1080" height="510" rx="24" fill="none" stroke="#c9c0a8" stroke-width="4" stroke-dasharray="14 12"/>
+  <g fill="#b9ae90">
+    <circle cx="600" cy="250" r="54"/>
+    <path d="M600 250l-150 150h300z" fill="#b9ae90"/>
+    <rect x="420" y="430" width="360" height="24" rx="12"/>
+  </g>
+  <text x="600" y="540" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#8a8578">Image not available</text>
+</svg>

@@ -1,4 +1,4 @@
-import fs from "node:fs";
+﻿import fs from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { seedPortfolio } from "../src/data/seed.js";
 import {
@@ -124,8 +124,39 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_sessions_expires ON sessions(expires_at);
   CREATE INDEX IF NOT EXISTS idx_messages_created ON messages(created_at);
   CREATE INDEX IF NOT EXISTS idx_messages_read ON messages(is_read);
+  CREATE TABLE IF NOT EXISTS blogs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slug TEXT NOT NULL UNIQUE,
+    title TEXT NOT NULL,
+    meta_title TEXT NOT NULL DEFAULT '',
+    meta_description TEXT NOT NULL DEFAULT '',
+    excerpt TEXT NOT NULL DEFAULT '',
+    content TEXT NOT NULL DEFAULT '',
+    cover_image TEXT NOT NULL DEFAULT '',
+    image_alt TEXT NOT NULL DEFAULT '',
+    category TEXT NOT NULL DEFAULT '',
+    tags TEXT NOT NULL DEFAULT '[]',
+    focus_keyword TEXT NOT NULL DEFAULT '',
+    experience_notes TEXT NOT NULL DEFAULT '[]',
+    target_reader TEXT NOT NULL DEFAULT '',
+    language TEXT NOT NULL DEFAULT 'English',
+    faqs TEXT NOT NULL DEFAULT '[]',
+    internal_links TEXT NOT NULL DEFAULT '[]',
+    facts_to_check TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'draft',
+    scheduled_at TEXT NOT NULL DEFAULT '',
+    facts_checked INTEGER NOT NULL DEFAULT 0,
+    noindex INTEGER NOT NULL DEFAULT 0,
+    author_name TEXT NOT NULL DEFAULT '',
+    published_at TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_skills_order ON skills(sort_order);
   CREATE INDEX IF NOT EXISTS idx_projects_order ON projects(sort_order);
+  CREATE INDEX IF NOT EXISTS idx_blogs_status ON blogs(status);
+  CREATE INDEX IF NOT EXISTS idx_blogs_published ON blogs(published_at);
 `);
 
 const nowIso = () => new Date().toISOString();
@@ -961,7 +992,7 @@ export async function getSettings() {
 }
 
 export async function getPortfolio() {
-  const [profile, socialLinks, skills, education, projects, settings] =
+  const [profile, socialLinks, skills, education, projects, settings, blogs] =
     await Promise.all([
       getProfile(),
       getSocialLinks(),
@@ -969,8 +1000,9 @@ export async function getPortfolio() {
       getEducation(),
       getProjects(),
       getSettings(),
+      getPublishedBlogs(),
     ]);
-  return { profile, socialLinks, skills, education, projects, settings };
+  return { profile, socialLinks, skills, education, projects, settings, blogs };
 }
 
 function profileCompletion(profile, socialLinks, settings) {
@@ -1014,6 +1046,7 @@ export async function getStats() {
       skills: await countTable("skills"),
       education: await countTable("education"),
       messages: await countTable("messages"),
+      blogs: await countTable("blogs"),
       unreadMessages: messages.unread,
     },
     recentMessages,
@@ -1726,4 +1759,231 @@ export function closeDatabase() {
   } catch {
     // Already closed.
   }
+}
+
+
+// ---------------------------------------------------------------------------
+// Blogs
+// ---------------------------------------------------------------------------
+
+export const BLOG_STATUSES = ["draft", "scheduled", "published"];
+
+/** Map a SQL/Supabase row to the API shape (camelCase, parsed JSON arrays). */
+export function mapBlog(row) {
+  return {
+    id: row.id,
+    slug: row.slug || "",
+    title: row.title || "",
+    metaTitle: row.meta_title || "",
+    metaDescription: row.meta_description || "",
+    excerpt: row.excerpt || "",
+    content: row.content || "",
+    // Field 12: only an image link is stored, never image data.
+    coverImage: row.cover_image || "",
+    imageAlt: row.image_alt || "",
+    category: row.category || "",
+    tags: parseJson(row.tags, []),
+    focusKeyword: row.focus_keyword || "",
+    experienceNotes: parseJson(row.experience_notes, []),
+    targetReader: row.target_reader || "",
+    language: row.language || "English",
+    faqs: parseJson(row.faqs, []),
+    internalLinks: parseJson(row.internal_links, []),
+    factsToCheck: parseJson(row.facts_to_check, []),
+    status: BLOG_STATUSES.includes(row.status) ? row.status : "draft",
+    scheduledAt: row.scheduled_at || "",
+    factsChecked: Boolean(row.facts_checked),
+    noindex: Boolean(row.noindex),
+    authorName: row.author_name || "",
+    publishedAt: row.published_at || "",
+    createdAt: row.created_at || "",
+    updatedAt: row.updated_at || "",
+  };
+}
+
+const BLOG_COLUMNS = {
+  slug: "slug",
+  title: "title",
+  metaTitle: "meta_title",
+  metaDescription: "meta_description",
+  excerpt: "excerpt",
+  content: "content",
+  coverImage: "cover_image",
+  imageAlt: "image_alt",
+  category: "category",
+  tags: "tags",
+  focusKeyword: "focus_keyword",
+  experienceNotes: "experience_notes",
+  targetReader: "target_reader",
+  language: "language",
+  faqs: "faqs",
+  internalLinks: "internal_links",
+  factsToCheck: "facts_to_check",
+  status: "status",
+  scheduledAt: "scheduled_at",
+  factsChecked: "facts_checked",
+  noindex: "noindex",
+  authorName: "author_name",
+  publishedAt: "published_at",
+};
+
+const BLOG_JSON_FIELDS = new Set(["tags", "experienceNotes", "faqs", "internalLinks", "factsToCheck"]);
+const BLOG_BOOL_FIELDS = new Set(["factsChecked", "noindex"]);
+
+function blogColumnValue(key, value) {
+  if (BLOG_JSON_FIELDS.has(key)) return JSON.stringify(Array.isArray(value) ? value : []);
+  if (BLOG_BOOL_FIELDS.has(key)) return value ? 1 : 0;
+  return value ?? "";
+}
+
+/** Published = explicitly published, or scheduled time reached (field 19). */
+function publishedFilterSql(alias = "") {
+  const col = (name) => `${alias ? `${alias}.` : ""}${name}`;
+  return `(${col("status")} = 'published' OR (${col("status")} = 'scheduled' AND ${col("scheduled_at")} != '' AND ${col("scheduled_at")} <= ?))`;
+}
+
+export async function getBlogs() {
+  const supabase = getSupabase();
+  if (supabase) {
+    const { data } = await supabase.from("blogs").select("*");
+    return (data || []).map(mapBlog).sort(sortBlogs);
+  }
+  const rows = db.prepare("SELECT * FROM blogs").all();
+  return rows.map(mapBlog).sort(sortBlogs);
+}
+
+function sortBlogs(a, b) {
+  // Newest first; drafts after published on ties.
+  const aDate = Date.parse(a.publishedAt || a.createdAt || "") || 0;
+  const bDate = Date.parse(b.publishedAt || b.createdAt || "") || 0;
+  return bDate - aDate;
+}
+
+/** Public list: published (or scheduled-and-due) blogs, newest first. */
+export async function getPublishedBlogs() {
+  const supabase = getSupabase();
+  const now = nowIso();
+  if (supabase) {
+    const { data } = await supabase.from("blogs").select("*");
+    return (data || [])
+      .map(mapBlog)
+      .filter((post) => isBlogLive(post, now))
+      .sort(sortBlogs);
+  }
+  const rows = db
+    .prepare(`SELECT * FROM blogs WHERE ${publishedFilterSql()}`)
+    .all(now);
+  return rows.map(mapBlog).sort(sortBlogs);
+}
+
+export function isBlogLive(post, now = nowIso()) {
+  if (post.status === "published") return true;
+  if (post.status === "scheduled") {
+    return Boolean(post.scheduledAt) && Date.parse(post.scheduledAt) <= Date.parse(now);
+  }
+  return false;
+}
+
+export async function getPublishedBlogSlugs() {
+  const posts = await getPublishedBlogs();
+  return posts.map((post) => post.slug);
+}
+
+export async function getBlog(id) {
+  const supabase = getSupabase();
+  const numericId = Number(id);
+  if (!Number.isInteger(numericId) || numericId <= 0) return null;
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("blogs")
+      .select("*")
+      .eq("id", numericId)
+      .single();
+    if (error) return null;
+    return data ? mapBlog(data) : null;
+  }
+  const row = db.prepare("SELECT * FROM blogs WHERE id = ?").get(numericId);
+  return row ? mapBlog(row) : null;
+}
+
+export async function getBlogBySlug(slug) {
+  const supabase = getSupabase();
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("blogs")
+      .select("*")
+      .eq("slug", String(slug))
+      .single();
+    if (error) return null;
+    return data ? mapBlog(data) : null;
+  }
+  const row = db.prepare("SELECT * FROM blogs WHERE slug = ?").get(String(slug));
+  return row ? mapBlog(row) : null;
+}
+
+export async function blogSlugExists(slug, excludeId = null) {
+  const supabase = getSupabase();
+  const value = String(slug);
+  if (supabase) {
+    let query = supabase.from("blogs").select("id").eq("slug", value);
+    const { data } = await query;
+    return (data || []).some((row) => !excludeId || Number(row.id) !== Number(excludeId));
+  }
+  const row = excludeId
+    ? db.prepare("SELECT id FROM blogs WHERE slug = ? AND id != ?").get(value, Number(excludeId))
+    : db.prepare("SELECT id FROM blogs WHERE slug = ?").get(value);
+  return Boolean(row);
+}
+
+export async function saveBlog(blog) {
+  const supabase = getSupabase();
+  const now = nowIso();
+  const row = { created_at: now, updated_at: now };
+  for (const key of Object.keys(BLOG_COLUMNS)) {
+    if (blog[key] !== undefined) row[BLOG_COLUMNS[key]] = blogColumnValue(key, blog[key]);
+  }
+  if (supabase) {
+    const { data, error } = await supabase.from("blogs").insert(row).select().single();
+    if (error) throw error;
+    return data ? mapBlog(data) : null;
+  }
+  const keys = Object.keys(row);
+  const result = db
+    .prepare(`INSERT INTO blogs (${keys.join(", ")}) VALUES (${keys.map(() => "?").join(", ")})`)
+    .run(...keys.map((key) => row[key]));
+  return getBlog(Number(result.lastInsertRowid));
+}
+
+export async function updateBlog(id, patch) {
+  const supabase = getSupabase();
+  const numericId = Number(id);
+  const row = { updated_at: nowIso() }; // updated date changes every edit (field 23)
+  for (const key of Object.keys(BLOG_COLUMNS)) {
+    if (patch[key] !== undefined) row[BLOG_COLUMNS[key]] = blogColumnValue(key, patch[key]);
+  }
+  if (supabase) {
+    const { data, error } = await supabase
+      .from("blogs")
+      .update(row)
+      .eq("id", numericId)
+      .select()
+      .single();
+    if (error) throw error;
+    return data ? mapBlog(data) : null;
+  }
+  const keys = Object.keys(row);
+  db.prepare(`UPDATE blogs SET ${keys.map((key) => `${key} = ?`).join(", ")} WHERE id = ?`)
+    .run(...keys.map((key) => row[key]), numericId);
+  return getBlog(numericId);
+}
+
+export async function deleteBlog(id) {
+  const supabase = getSupabase();
+  const numericId = Number(id);
+  if (supabase) {
+    const { error } = await supabase.from("blogs").delete().eq("id", numericId);
+    if (error) throw error;
+    return;
+  }
+  db.prepare("DELETE FROM blogs WHERE id = ?").run(numericId);
 }

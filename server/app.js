@@ -1,4 +1,4 @@
-import crypto from "node:crypto";
+﻿import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
@@ -24,6 +24,8 @@ import {
   setSessionCookie,
 } from "./auth.js";
 import {
+  blogSlugExists,
+  deleteBlog,
   deleteEducation,
   deleteMessage,
   deleteProject,
@@ -31,6 +33,8 @@ import {
   getAdmin,
   getAdminByEmail,
   getAdminWithHash,
+  getBlog,
+  getBlogs,
   getEducation,
   getEducationItem,
   getMessage,
@@ -39,6 +43,8 @@ import {
   getProfile,
   getProject,
   getProjects,
+  getPublishedBlogSlugs,
+  getPublishedBlogs,
   getSettings,
   getSkill,
   getSkills,
@@ -54,6 +60,7 @@ import {
   markAllMessagesRead,
   markMessageRead,
   nextSortOrder,
+  saveBlog,
   saveEducation,
   saveMessage,
   saveProfile,
@@ -62,6 +69,7 @@ import {
   saveSkill,
   updateAdminPassword,
   updateAdminProfile,
+  updateBlog,
   updateEducation,
   updateProject,
   updateSkill,
@@ -988,28 +996,9 @@ app.post(
   "/api/admin/projects",
   route(async (req, res) => {
     const project = await projectPayload(req.body || {});
-    const result = db
-      .prepare(
-        `INSERT INTO projects
-          (title, description, image, tag, technologies, github_url, live_url, featured, sort_order, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      )
-      .run(
-        project.title,
-        project.description,
-        project.image,
-        project.tag,
-        JSON.stringify(project.technologies),
-        project.githubUrl,
-        project.liveUrl,
-        project.featured ? 1 : 0,
-        project.sortOrder,
-        nowIso(),
-      );
+    const saved = await saveProject(project);
 
-    res.status(201).json({
-      project: await getProject(Number(result.lastInsertRowid)),
-    });
+    res.status(201).json({ project: saved });
   }),
 );
 
@@ -1040,6 +1029,380 @@ app.delete(
     await deleteProject(id);
     deleteUploadedFile(existing.image);
     res.json({ ok: true });
+  }),
+);
+
+// --- Blogs ------------------------------------------------------------------
+
+const BLOG_LANGUAGE_VALUES = ["English", "Hindi", "Hinglish"];
+const BLOG_STATUS_VALUES = ["draft", "scheduled", "published"];
+const BLOG_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const BLOG_IMAGE_MIME = {
+  "image/jpeg": ".jpg",
+  "image/png": ".png",
+  "image/webp": ".webp",
+};
+
+function normalizeFactsToCheck(value) {
+  if (!Array.isArray(value)) return [];
+  const out = [];
+  for (const item of value) {
+    if (typeof item === "string") {
+      const text = item.trim();
+      if (text) out.push({ text: text.slice(0, 400), checked: false });
+      continue;
+    }
+    if (item && typeof item === "object") {
+      const text = String(item.text || "").trim();
+      if (text) out.push({ text: text.slice(0, 400), checked: Boolean(item.checked) });
+    }
+  }
+  return out.slice(0, 60);
+}
+
+function normalizeFaqs(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => ({
+      question: String(item?.question || "").trim().slice(0, 300),
+      answer: String(item?.answer || "").trim().slice(0, 1500),
+    }))
+    .filter((item) => item.question && item.answer)
+    .slice(0, 5);
+}
+
+function normalizeInternalLinks(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => ({
+      label: String(item?.label || "").trim().slice(0, 120),
+      href: String(item?.href || "").trim().slice(0, 300),
+    }))
+    .filter((item) => item.href.startsWith("/blog/"))
+    .slice(0, 3);
+}
+
+function normalizeScheduledAt(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) fail(400, "Scheduled date/time is not valid.");
+  return date.toISOString();
+}
+
+async function blogPayload(body, existing = {}) {
+  const source = body && typeof body === "object" ? body : {};
+
+  const title =
+    source.title !== undefined
+      ? text(source.title, "Title", { required: true, max: 200 })
+      : existing.title;
+  if (title === undefined) fail(400, "Title is required.");
+
+  let slug =
+    source.slug !== undefined
+      ? String(source.slug || "").trim().toLowerCase()
+      : existing.slug;
+  if (slug === undefined) slug = "";
+  if (!slug) fail(400, "Slug is required.");
+  if (!BLOG_SLUG_PATTERN.test(slug)) {
+    fail(400, "Slug may contain only small letters, numbers and hyphens (no spaces or capitals).");
+  }
+
+  const status =
+    source.status !== undefined
+      ? oneOf(source.status, BLOG_STATUS_VALUES, "Status")
+      : existing.status || "draft";
+  const factsChecked =
+    source.factsChecked !== undefined ? boolean(source.factsChecked) : Boolean(existing.factsChecked);
+  const noindex =
+    source.noindex !== undefined ? boolean(source.noindex) : Boolean(existing.noindex);
+
+  // Field 20: the Publish button stays locked until Facts Checked is ticked.
+  if ((status === "published" || status === "scheduled") && !factsChecked) {
+    fail(400, "Tick “Facts Checked” before publishing or scheduling.");
+  }
+
+  const scheduledAt =
+    source.scheduledAt !== undefined ? normalizeScheduledAt(source.scheduledAt) : existing.scheduledAt || "";
+  if (status === "scheduled" && !scheduledAt) {
+    fail(400, "Scheduled blogs need a publish date and time.");
+  }
+
+  // Field 6: never change the slug after publishing, otherwise old links break.
+  const wasPublished = Boolean(existing.publishedAt) || existing.status === "published";
+  if (existing.slug && wasPublished && slug !== existing.slug) {
+    fail(400, "Slug cannot be changed after publishing. Create a redirect instead.");
+  }
+
+  const payload = {
+    title,
+    slug,
+    metaTitle:
+      source.metaTitle !== undefined ? text(source.metaTitle, "Meta title", { max: 120 }) : existing.metaTitle ?? "",
+    metaDescription:
+      source.metaDescription !== undefined
+        ? text(source.metaDescription, "Meta description", { max: 320 })
+        : existing.metaDescription ?? "",
+    excerpt:
+      source.excerpt !== undefined ? text(source.excerpt, "Excerpt", { max: 400 }) : existing.excerpt ?? "",
+    content:
+      source.content !== undefined ? text(source.content, "Content", { max: 200000 }) : existing.content ?? "",
+    // Field 12/4: only an image link is stored, never image data.
+    coverImage:
+      source.coverImage !== undefined ? imagePath(source.coverImage, "Cover image") : existing.coverImage ?? "",
+    imageAlt:
+      source.imageAlt !== undefined ? text(source.imageAlt, "Image alt text", { max: 300 }) : existing.imageAlt ?? "",
+    category:
+      source.category !== undefined ? text(source.category, "Category", { max: 60 }) : existing.category ?? "",
+    tags:
+      source.tags !== undefined
+        ? stringArray(source.tags, "Tags", { maxItems: 6, maxLength: 60 }).map((tag) => tag.toLowerCase())
+        : existing.tags ?? [],
+    focusKeyword:
+      source.focusKeyword !== undefined
+        ? text(source.focusKeyword, "Focus keyword", { max: 120 })
+        : existing.focusKeyword ?? "",
+    experienceNotes:
+      source.experienceNotes !== undefined
+        ? stringArray(source.experienceNotes, "Experience notes", { maxItems: 5, maxLength: 400 })
+        : existing.experienceNotes ?? [],
+    targetReader:
+      source.targetReader !== undefined ? text(source.targetReader, "Target reader", { max: 400 }) : existing.targetReader ?? "",
+    language:
+      source.language !== undefined ? oneOf(source.language, BLOG_LANGUAGE_VALUES, "Language") : existing.language || "English",
+    faqs: source.faqs !== undefined ? normalizeFaqs(source.faqs) : existing.faqs ?? [],
+    internalLinks:
+      source.internalLinks !== undefined ? normalizeInternalLinks(source.internalLinks) : existing.internalLinks ?? [],
+    factsToCheck:
+      source.factsToCheck !== undefined ? normalizeFactsToCheck(source.factsToCheck) : existing.factsToCheck ?? [],
+    status,
+    scheduledAt,
+    factsChecked,
+    noindex,
+    authorName:
+      source.authorName !== undefined ? text(source.authorName, "Author name", { max: 120 }) : existing.authorName ?? "",
+  };
+
+  return payload;
+}
+
+// Blog Agent (AI) — routes registered before /:id so "agent" is not an id.
+// ---------------------------------------------------------------------------
+
+app.get(
+  "/api/admin/blogs/agent/status",
+  route(async (_req, res) => {
+    const { blogAgentStatus } = await import("./blogAgent.js");
+    res.json(blogAgentStatus());
+  }),
+);
+
+function agentPublishedSlugs() {
+  return getPublishedBlogSlugs().catch(() => []);
+}
+
+app.post(
+  "/api/admin/blogs/agent/outline",
+  route(async (req, res) => {
+    const { agentOutline, agentContext } = await import("./blogAgent.js");
+    const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
+    res.json(await agentOutline(ctx));
+  }),
+);
+
+app.post(
+  "/api/admin/blogs/agent/write",
+  route(async (req, res) => {
+    const { agentWriteFullBlog, agentContext } = await import("./blogAgent.js");
+    const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
+    res.json(await agentWriteFullBlog(ctx));
+  }),
+);
+
+app.post(
+  "/api/admin/blogs/agent/fill-seo",
+  route(async (req, res) => {
+    const { agentFillSeo, agentContext } = await import("./blogAgent.js");
+    const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
+    res.json(await agentFillSeo(ctx));
+  }),
+);
+
+app.post(
+  "/api/admin/blogs/agent/field",
+  route(async (req, res) => {
+    const { agentRegenerateField, agentContext } = await import("./blogAgent.js");
+    const body = req.body || {};
+    const field = text(body.field, "Field", { required: true, max: 60 });
+    const ctx = agentContext(body, await agentPublishedSlugs());
+    res.json(await agentRegenerateField(ctx, field));
+  }),
+);
+
+app.post(
+  "/api/admin/blogs/agent/check",
+  route(async (req, res) => {
+    const { agentCheckMyBlog, agentContext } = await import("./blogAgent.js");
+    const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
+    res.json(await agentCheckMyBlog(ctx));
+  }),
+);
+
+// Blog image upload — only JPG, PNG or WEBP; only the link is saved.
+const blogImageUpload = multer({
+  storage,
+  limits: { fileSize: MAX_UPLOAD_BYTES, files: 1 },
+  fileFilter: (_req, file, callback) => {
+    if (!BLOG_IMAGE_MIME[file.mimetype]) {
+      return callback(new HttpError(400, "Please upload a JPG, PNG or WEBP image."));
+    }
+    callback(null, true);
+  },
+});
+
+app.post(
+  "/api/admin/blogs/upload",
+  (req, res, next) => {
+    blogImageUpload.single("image")(req, res, (error) => {
+      if (error) return next(error);
+      if (!req.file) return res.status(400).json({ error: "Choose an image to upload." });
+      // Remap extension to the allowed set (only the link is saved).
+      res.status(201).json({
+        url: `/uploads/${req.file.filename}`,
+        filename: req.file.filename,
+        size: req.file.size,
+      });
+    });
+  },
+);
+
+// --- Blog CRUD ---------------------------------------------------------------
+
+app.get(
+  "/api/admin/blogs",
+  route(async (_req, res) => {
+    res.json({ blogs: await getBlogs() });
+  }),
+);
+
+app.post(
+  "/api/admin/blogs",
+  route(async (req, res) => {
+    const body = req.body || {};
+    // Slug uniqueness (field 6: two blogs can't share a slug).
+    const payload = await blogPayload(body);
+    if (await blogSlugExists(payload.slug)) {
+      fail(409, "Another blog already uses this slug.");
+    }
+    // Field 22: author name is automatic (falls back to the admin name).
+    if (!payload.authorName) {
+      const admin = await getAdmin();
+      payload.authorName = admin?.name || "";
+    }
+    const now = nowIso();
+    const created = await saveBlog({
+      ...payload,
+      createdAt: now,
+      // Field 23: publish date is automatic.
+      publishedAt: payload.status === "published" ? now : "",
+    });
+    // saveBlog accepts createdAt only via insert; ensure values.
+    res.status(201).json({ blog: await getBlog(created.id) });
+  }),
+);
+
+app.get(
+  "/api/admin/blogs/:id",
+  route(async (req, res) => {
+    const id = parseId(req.params.id, "Blog");
+    const blog = await getBlog(id);
+    if (!blog) fail(404, "Blog not found.");
+    res.json({ blog });
+  }),
+);
+
+app.put(
+  "/api/admin/blogs/:id",
+  route(async (req, res) => {
+    const id = parseId(req.params.id, "Blog");
+    const existing = await getBlog(id);
+    if (!existing) fail(404, "Blog not found.");
+
+    const payload = await blogPayload(req.body || {}, existing);
+    if (await blogSlugExists(payload.slug, id)) {
+      fail(409, "Another blog already uses this slug.");
+    }
+    if (!payload.authorName) payload.authorName = existing.authorName;
+
+    const patch = { ...payload };
+    // Field 23: publish date set once on first publish; updated date on every edit.
+    if (payload.status === "published" && !existing.publishedAt) {
+      patch.publishedAt = nowIso();
+    }
+    // Removing a replaced uploaded cover image from disk (only our own files).
+    const updated = await updateBlog(id, patch);
+    if (existing.coverImage !== payload.coverImage) {
+      deleteUploadedFile(existing.coverImage);
+    }
+    res.json({ blog: updated });
+  }),
+);
+
+app.delete(
+  "/api/admin/blogs/:id",
+  route(async (req, res) => {
+    const id = parseId(req.params.id, "Blog");
+    const existing = await getBlog(id);
+    if (!existing) fail(404, "Blog not found.");
+    await deleteBlog(id);
+    deleteUploadedFile(existing.coverImage);
+    res.json({ ok: true });
+  }),
+);
+
+// --- Sitemap (public; dynamic so new blogs appear automatically) -------------
+
+function xmlEscape(value) {
+  return String(value || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+app.get(
+  "/sitemap.xml",
+  route(async (req, res) => {
+    const profile = await getProfile();
+    const base =
+      (profile?.siteUrl || "").replace(/\/+$/, "") ||
+      `${req.protocol}://${req.get("host")}`;
+    const posts = await getPublishedBlogs();
+    const urls = [
+      { loc: `${base}/`, changefreq: "weekly", priority: "1.0" },
+      { loc: `${base}/blog`, changefreq: "weekly", priority: "0.7" },
+      ...posts
+        .filter((post) => !post.noindex)
+        .map((post) => ({
+          loc: `${base}/blog/${post.slug}`,
+          lastmod: (post.updatedAt || post.publishedAt || "").slice(0, 10) || undefined,
+          changefreq: "monthly",
+          priority: "0.6",
+        })),
+    ];
+    const body = urls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${xmlEscape(u.loc)}</loc>` +
+          (u.lastmod ? `\n    <lastmod>${xmlEscape(u.lastmod)}</lastmod>` : "") +
+          `\n    <changefreq>${u.changefreq}</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`,
+      )
+      .join("\n");
+    res
+      .type("application/xml")
+      .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`);
   }),
 );
 
@@ -1202,3 +1565,4 @@ app.use((error, _req, res, _next) => {
 });
 
 export { app, staticDir };
+

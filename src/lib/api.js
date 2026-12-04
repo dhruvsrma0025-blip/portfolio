@@ -102,4 +102,10 @@ export const api = {
     form.append("image", file);
     return request("/admin/upload", { method: "POST", body: form });
   },
+  // Blog images: only JPG/PNG/WEBP; only the returned link is saved.
+  uploadBlogImage: (file) => {
+    const form = new FormData();
+    form.append("image", file);
+    return request("/admin/blogs/upload", { method: "POST", body: form });
+  },
 };
