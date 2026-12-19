@@ -2,13 +2,14 @@ import Header from "../components/Header";
 import BlogCard from "../components/BlogCard";
 import { usePortfolio } from "../context/PortfolioContext";
 import { blogPosts } from "../data/blogs";
-import { normalizeBlog } from "../lib/blogPost";
+import { mergeBlogPosts } from "../lib/blogPost";
 
 export default function BlogPage() {
   const { profile, blogs } = usePortfolio();
 
-  // API-provided blogs (admin-published) win; otherwise the local `src/data/blogs.js`.
-  const posts = (Array.isArray(blogs) && blogs.length ? blogs : blogPosts).map(normalizeBlog);
+  // Admin/API blogs come first (and win on slug clashes); `blogs.json` cards
+  // are always included so the static Vercel build has the full blog list.
+  const posts = mergeBlogPosts(blogs, blogPosts);
 
   return (
     <main className="relative" id="top">
@@ -31,7 +32,7 @@ export default function BlogPage() {
           ) : (
             <div className="pf-blog-empty" role="status">
               <p>No blog posts yet.</p>
-              <p>Add your first blog in the admin panel, or add cards to <code>blogPosts</code> in <code>src/data/blogs.js</code>.</p>
+              <p>Add your first blog in the admin panel, or add a post to <code>src/data/blogs.json</code>.</p>
             </div>
           )}
         </div>

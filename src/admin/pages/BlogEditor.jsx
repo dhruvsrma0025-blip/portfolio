@@ -32,12 +32,12 @@ import {
 import { renderMarkdown } from "../../lib/markdown";
 import { Field, Switch } from "../components/Field";
 import BlogImageField from "../components/BlogImageField";
-import BlogAgentPanel from "../components/BlogAgentPanel";
+import BlogAgentPanel from "../../../bloger-agent/BlogAgentPanel";
 import { ConfirmDialog } from "../components/Modal";
 import { useToast } from "../components/Toast";
 import { PageLoader } from "../components/Loader";
 import { useDocumentTitle } from "../hooks/useDocumentTitle";
-import { useBlogAgent } from "../hooks/useBlogAgent";
+import { useBlogAgent } from "../../../bloger-agent/useBlogAgent";
 
 const emptyForm = {
   title: "",

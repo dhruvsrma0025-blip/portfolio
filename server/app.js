@@ -1193,7 +1193,7 @@ async function blogPayload(body, existing = {}) {
 app.get(
   "/api/admin/blogs/agent/status",
   route(async (_req, res) => {
-    const { blogAgentStatus } = await import("./blogAgent.js");
+    const { blogAgentStatus } = await import("../bloger-agent/blogAgent.js");
     res.json(blogAgentStatus());
   }),
 );
@@ -1205,7 +1205,7 @@ function agentPublishedSlugs() {
 app.post(
   "/api/admin/blogs/agent/outline",
   route(async (req, res) => {
-    const { agentOutline, agentContext } = await import("./blogAgent.js");
+    const { agentOutline, agentContext } = await import("../bloger-agent/blogAgent.js");
     const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
     res.json(await agentOutline(ctx));
   }),
@@ -1214,7 +1214,7 @@ app.post(
 app.post(
   "/api/admin/blogs/agent/write",
   route(async (req, res) => {
-    const { agentWriteFullBlog, agentContext } = await import("./blogAgent.js");
+    const { agentWriteFullBlog, agentContext } = await import("../bloger-agent/blogAgent.js");
     const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
     res.json(await agentWriteFullBlog(ctx));
   }),
@@ -1223,7 +1223,7 @@ app.post(
 app.post(
   "/api/admin/blogs/agent/fill-seo",
   route(async (req, res) => {
-    const { agentFillSeo, agentContext } = await import("./blogAgent.js");
+    const { agentFillSeo, agentContext } = await import("../bloger-agent/blogAgent.js");
     const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
     res.json(await agentFillSeo(ctx));
   }),
@@ -1232,7 +1232,7 @@ app.post(
 app.post(
   "/api/admin/blogs/agent/field",
   route(async (req, res) => {
-    const { agentRegenerateField, agentContext } = await import("./blogAgent.js");
+    const { agentRegenerateField, agentContext } = await import("../bloger-agent/blogAgent.js");
     const body = req.body || {};
     const field = text(body.field, "Field", { required: true, max: 60 });
     const ctx = agentContext(body, await agentPublishedSlugs());
@@ -1243,9 +1243,25 @@ app.post(
 app.post(
   "/api/admin/blogs/agent/check",
   route(async (req, res) => {
-    const { agentCheckMyBlog, agentContext } = await import("./blogAgent.js");
+    const { agentCheckMyBlog, agentContext } = await import("../bloger-agent/blogAgent.js");
     const ctx = agentContext(req.body || {}, await agentPublishedSlugs());
     res.json(await agentCheckMyBlog(ctx));
+  }),
+);
+
+// Pixabay image search (server-only key; only image links are returned/saved).
+app.get(
+  "/api/admin/blogs/images/search",
+  route(async (req, res) => {
+    const { searchPixabayImages } = await import("./pixabay.js");
+    const q = text(req.query.q, "Query", { required: true, max: 100 });
+    const result = await searchPixabayImages(q, {
+      page: Number(req.query.page) || 1,
+      perPage: Number(req.query.perPage) || 12,
+      imageType: String(req.query.imageType || "photo"),
+      orientation: String(req.query.orientation || ""),
+    });
+    res.json(result);
   }),
 );
 

@@ -761,6 +761,7 @@ a.pf-blog-card:focus-visible {
   font-size: 0.95rem;
   line-height: 1.5;
   margin: 0;
+  white-space: pre-line;
 }
 
 .pf-blog-empty {
@@ -852,6 +853,7 @@ a.pf-blog-card:focus-visible {
   line-height: 1.5;
   margin: 0.75rem 0 0;
   max-width: 40rem;
+  white-space: pre-line;
 }
 
 /* Top links: game link + GitHub repo + PDF */

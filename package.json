@@ -15,7 +15,8 @@
     "preview": "vite preview",
     "preview:local": "node tools/build-preview.mjs",
     "serve:local": "node server/index.js --preview",
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+    "blog:agent": "node scripts/auto-blog.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

@@ -142,6 +142,115 @@ generates them automatically.
 | `npm run preview:local` | WASM preview build into `preview/` (no native binaries)  |
 | `npm run serve:local`   | Serve `preview/` + API at http://localhost:8765          |
 | `npm run start`         | Serve `dist/` (or `preview/`) + API in production mode   |
+| `npm run blog:agent`    | Auto blog (3x/week): topic → Groq → Pixabay → `blogs.json` → commit/push |
+
+## Auto Blog Agent (3x/week: Mon, Wed, Fri at 10:00 AM IST)
+
+`scripts/auto-blog.mjs` publishes one fresh Hinglish blog post per run:
+
+1. Finds a new topic from **Google Custom Search API** (niche: AI tools,
+   technology and student career tips for India). If Google keys are empty it
+   falls back to Google Trends / Google News RSS, then a built-in topic list.
+2. Asks **Groq** for a JSON post: `title`, `tag`, `description` (two lines),
+   `slug`, `content` (Markdown, written in Roman-script Hinglish).
+3. Fetches a relevant cover image from **Pixabay** and stores a permanent
+   `cdn.pixabay.com` URL.
+4. Adds the post to `src/data/blogs.json` (fields: `title`, `tag`,
+   `description`, `image`, `date`, `slug`, `content`) and refreshes
+   `public/sitemap.xml`.
+5. Runs `git add`, `git commit` and `git push`, so Vercel auto-deploys.
+
+Existing titles/slugs are checked before and after generation, so the agent
+does not repeat old posts. The public `/blog` and `/blog/:slug` pages render
+cards from `src/data/blogs.json`. The older cards (Burger Rush, Fly High
+Consultancy, Snake Game and Vishwas Sanitary Website) are in that JSON too.
+
+### 1. Add the keys to `.env`
+
+Copy `.env.example` to `.env` if you do not have one, then fill in:
+
+```dotenv
+GROQ_API_KEY=your-groq-api-key
+PIXABAY_API_KEY=your-pixabay-api-key
+
+# Optional topic discovery (Google Trends + Google News RSS fallback if blank)
+GOOGLE_API_KEY=your-google-api-key
+GOOGLE_CX=your-programmable-search-engine-id
+
+# Optional
+GROQ_MODEL=openai/gpt-oss-120b
+VITE_SITE_URL=https://portfolio-website-9fa.app.orvisai.com
+```
+
+Where to get them:
+
+- **Groq:** <https://console.groq.com/keys> — change `GROQ_MODEL` if you want
+  another Groq model.
+- **Pixabay:** <https://pixabay.com/api/docs/>.
+- **Google Custom Search (optional):** enable **Custom Search API** in Google
+  Cloud and create an API key. Then create a Programmable Search Engine (entire
+  web) at <https://programmablesearchengine.google.com/> and copy its ID (`cx`).
+  Google has closed the Custom Search JSON API to new customers (existing
+  customers can use it until 1 January 2027), so a new key may return `403
+  Permission denied`. The agent logs the error and automatically uses Google
+  Trends + Google News RSS instead — no Google keys are required.
+- If `GROQ_API_KEY` is empty, `BLOG_AGENT_API_KEY` is used as a fallback
+  (`BLOG_AGENT_BASE_URL` / `BLOG_AGENT_MODEL` are also fallbacks). Never prefix
+  any of these keys with `VITE_`.
+
+`.env` is already listed in `.gitignore`. Commit only `.env.example`.
+
+### 2. Run locally
+
+```bash
+npm run blog:agent                         # generate, save, commit + push
+npm run blog:agent -- --dry-run            # generate and print only (no writes)
+npm run blog:agent -- --no-git             # write files, skip commit/push
+npm run blog:agent -- --topic "AI tools for Indian students"
+npm run blog:agent -- --model openai/gpt-oss-120b
+```
+
+Notes:
+
+- `--dry-run` still calls Groq/Pixabay/Google, but changes no files.
+- Without a `.git` folder or remote, the script writes `blogs.json` and
+  `sitemap.xml`, then skips the commit/push with a clear warning.
+- With a git repo on a branch that tracks `origin`, it commits only the blog
+  files and pushes the current branch. Vercel then deploys the new commit.
+
+### 3. Run 3 times a week on GitHub Actions
+
+The workflow is `.github/workflows/daily-blog.yml`:
+
+- Runs every **Monday, Wednesday and Friday at 10:00 AM IST**
+  (`30 4 * * 1,3,5` UTC).
+- Can be started manually from **Actions → Auto Blog (Mon, Wed, Fri) → Run
+  workflow** (optional topic and a dry-run checkbox).
+- Uses Node 22 and needs no `npm install` (the agent uses Node built-ins).
+- GitHub can start scheduled runs a few minutes late (usually under 10
+  minutes); once the workflow pushes the commit, Vercel auto-deploys it, so the
+  new post is live shortly after 10:00 AM IST.
+
+Setup:
+
+1. Push this project to GitHub (default branch `main`).
+2. In the repo, open **Settings → Secrets and variables → Actions** and add
+   repository secrets:
+   - `GROQ_API_KEY`
+   - `PIXABAY_API_KEY`
+   - `GOOGLE_API_KEY`
+   - `GOOGLE_CX`
+3. Optional repository **variables**: `GROQ_MODEL`, `VITE_SITE_URL`.
+4. Optional repository **secret** `BLOG_PUSH_TOKEN`: a fine-grained PAT with
+   `contents: write`. Use it if branch protection blocks the default
+   `GITHUB_TOKEN` or if Vercel does not receive push events from the Actions
+   bot. The workflow automatically prefers it when present.
+5. Run the workflow manually once to verify. After that, the Mon/Wed/Fri
+   schedule commits the new post and Vercel auto-deploys it.
+
+The `GOOGLE_API_KEY` and `GOOGLE_CX` secrets are optional: if they are missing or
+return `403` (Google closed Custom Search to new customers), the agent switches
+to Google Trends / Google News RSS for topic discovery.
 
 ## Admin routes
 
@@ -208,7 +317,12 @@ Admin (session required):
 | `BREVO_SENDER_EMAIL`        | Verified Brevo sender address                                  |
 | `BREVO_SENDER_NAME`         | Sender display name                                            |
 | `CONTACT_NOTIFICATION_EMAIL`| Inbox that receives contact notifications                      |
-| `VITE_SITE_URL`             | Public site URL used in metadata                               |
+| `GROQ_API_KEY`              | Groq key for the auto blog writer (server/CI only)              |
+| `GROQ_MODEL`                | Optional Groq model (default `openai/gpt-oss-120b`)            |
+| `PIXABAY_API_KEY`           | Pixabay key for auto blog cover images + admin image search    |
+| `GOOGLE_API_KEY`            | Optional Google Custom Search API key (RSS fallback if closed) |
+| `GOOGLE_CX`                 | Optional Google Programmable Search Engine ID (`cx`)           |
+| `VITE_SITE_URL`             | Public site URL used in metadata and `sitemap.xml`             |
 | `VITE_CONTACT_EMAIL`        | Fallback public contact email                                  |
 | `VITE_CONTACT_PHONE`        | Fallback public phone number                                   |
 | `VITE_PROJECT_URL`          | Fallback project link                                          |
@@ -287,12 +401,19 @@ src/
   data/
     seed.js                   # Canonical starter content (shared)
     portfolio.js              # Public fallback data
+    blogs.json                # Public blog cards + auto-published posts
+    blogs.js                  # Thin adapter that exports blogs.json
 public/
   img/                        # Portrait, photos and project screenshots
+  sitemap.xml                 # Regenerated by the auto blog agent
   favicon.svg
   manifest.webmanifest
   og-image.jpg
   robots.txt
+scripts/
+  auto-blog.mjs               # Auto blog agent (topic → Groq → Pixabay → git)
+.github/workflows/
+  daily-blog.yml              # Mon/Wed/Fri 10:00 IST schedule + manual run
 tools/
   build-preview.mjs           # WASM local preview builder
   preview-base.css            # Tailwind snapshot used by the preview build

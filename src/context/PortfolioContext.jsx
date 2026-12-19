@@ -139,8 +139,17 @@ export function PortfolioProvider({ children }) {
       if (active) refresh();
     });
 
+    // Keep public content fresh automatically: new/updated blogs (and scheduled
+    // blogs that become due) appear without a manual reload, even across
+    // sessions. Light polling on top of the instant cross-tab notifications.
+    const autoRefreshMs = Number(import.meta.env?.VITE_PORTFOLIO_REFRESH_MS) || 30000;
+    const intervalId = setInterval(() => {
+      if (active) refresh();
+    }, autoRefreshMs);
+
     return () => {
       active = false;
+      clearInterval(intervalId);
       unsubscribe();
     };
   }, [refresh]);

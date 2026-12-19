@@ -4,7 +4,7 @@ import Header from "../components/Header";
 import { usePortfolio } from "../context/PortfolioContext";
 import { blogPosts } from "../data/blogs";
 import { mediaUrl } from "../lib/api";
-import { normalizeBlog } from "../lib/blogPost";
+import { mergeBlogPosts } from "../lib/blogPost";
 import { renderMarkdown } from "../lib/markdown";
 import { canonicalUrlFor, readingTimeLabel } from "../lib/blogRules";
 import { absoluteUrl, normalizeSiteUrl, originBase } from "../lib/seo";
@@ -76,8 +76,8 @@ export default function BlogPostPage() {
   const { slug } = useParams();
   const { blogs, profile } = usePortfolio();
 
-  // Same data source as the blog list: API blogs win, else local `src/data/blogs.js`.
-  const posts = (Array.isArray(blogs) && blogs.length ? blogs : blogPosts).map(normalizeBlog);
+  // Same data source as the blog list: API blogs + static `src/data/blogs.json`.
+  const posts = mergeBlogPosts(blogs, blogPosts);
   const post = posts.find((p) => (p.slug || p.title) === slug);
 
   const links = Array.isArray(post?.links) ? post.links : [];
@@ -148,6 +148,15 @@ export default function BlogPostPage() {
   }, [post, metaTitle, metaDescription, canonicalUrl, ogImage, profile?.name]);
 
   const hasContent = Boolean(post?.content && post.content.trim());
+  const hasLegacy = Boolean(
+    post?.goal ||
+      post?.tool?.name ||
+      post?.tool?.details ||
+      whatIDid.length ||
+      difficulties.length ||
+      learned.length ||
+      screenshots.length,
+  );
   const readingTime = post ? readingTimeLabel(post.content || "") : "";
   const heroImage = post?.image || post?.coverImage || "";
 
@@ -234,7 +243,7 @@ export default function BlogPostPage() {
 
               {hasContent ? (
                 <>
-                  {/* Admin-authored markdown content (field 14/15). */}
+                  {/* Markdown content (admin blogs + auto blog agent + JSON cards). */}
                   <div className="pf-blog-post-text pf-blog-content" dangerouslySetInnerHTML={{ __html: renderMarkdown(post.content) }} />
 
                   {/* Field 17: internal links */}
@@ -270,17 +279,25 @@ export default function BlogPostPage() {
                     </aside>
                   ) : null}
                 </>
-              ) : (
-                <>
-                  {/* Legacy static-card structure */}
-                  <Section title="Goal">
-                    <p className="pf-blog-post-text">{post.goal || "To be filled in later."}</p>
-                  </Section>
+              ) : null}
 
-                  <Section title="Tool Used">
-                    <p className="pf-blog-post-text"><strong>{post.tool?.name || "To be filled in later."}</strong></p>
-                    {post.tool?.details ? <p className="pf-blog-post-text">{post.tool.details}</p> : null}
-                  </Section>
+              {hasLegacy ? (
+                <>
+                  {/* Legacy static-card structure, kept for the older JSON cards. */}
+                  {post.goal ? (
+                    <Section title="Goal">
+                      <p className="pf-blog-post-text">{post.goal}</p>
+                    </Section>
+                  ) : null}
+
+                  {post.tool?.name || post.tool?.details ? (
+                    <Section title="Tool Used">
+                      {post.tool?.name ? (
+                        <p className="pf-blog-post-text"><strong>{post.tool.name}</strong></p>
+                      ) : null}
+                      {post.tool?.details ? <p className="pf-blog-post-text">{post.tool.details}</p> : null}
+                    </Section>
+                  ) : null}
 
                   {whatIDid.length ? (
                     <Section title="What I Did">
@@ -310,7 +327,7 @@ export default function BlogPostPage() {
                   ) : null}
 
                   {screenshots.length ? (
-                    <Section title="Game Screenshots">
+                    <Section title="Screenshots">
                       <div className="pf-blog-post-shots">
                         {screenshots.map((shot, index) => (
                           <figure key={index} className="pf-blog-post-shot">
@@ -328,7 +345,7 @@ export default function BlogPostPage() {
                     </Section>
                   ) : null}
                 </>
-              )}
+              ) : null}
             </article>
           )}
         </div>

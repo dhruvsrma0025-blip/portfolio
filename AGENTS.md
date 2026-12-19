@@ -215,9 +215,9 @@ Remove the test database and uploads directory when finished.
   their datetime; slug unique + locked after publishing; publish date + updated
   date automatic; reading time = words/200; canonical = own link; `noindex`
   (Hide from Google); author name automatic. `GET /sitemap.xml` is dynamic.
-- **Blog Agent (AI)**: `server/blogAgent.js`, routes `POST /api/admin/blogs/agent/outline|write|fill-seo|field|check`
-  + `GET /api/admin/blogs/agent/status`, UI `src/admin/components/BlogAgentPanel.jsx`
-  + `src/admin/hooks/useBlogAgent.js`. Embeds every guide rule (Part 5). Buttons:
+- **Blog Agent (AI)**: `bloger-agent/blogAgent.js`, routes `POST /api/admin/blogs/agent/outline|write|fill-seo|field|check`
+  + `GET /api/admin/blogs/agent/status`, UI `bloger-agent/BlogAgentPanel.jsx`
+  + `bloger-agent/useBlogAgent.js`. Embeds every guide rule (Part 5). Buttons:
   Generate Outline (approve first) → Write Full Blog, Fill SEO Fields,
   Regenerate per field, Check My Blog. **AI only suggests; always Draft; never
   publishes; never invents facts/experiences; internal links only to real
@@ -226,3 +226,14 @@ Remove the test database and uploads directory when finished.
   chat-completions endpoint via server-only env: `BLOG_AGENT_API_KEY`,
   `BLOG_AGENT_BASE_URL`, `BLOG_AGENT_MODEL`, `BLOG_AGENT_TIMEOUT_MS`. Without a
   key the agent is disabled and manual editing still works.
+- **Standalone Auto Blog Agent**: `scripts/auto-blog.mjs` (Node built-ins) picks
+  a fresh niche topic (Google Custom Search if working, else Google Trends +
+  Google News RSS + fallback list), writes the Hinglish post with Groq, picks a
+  permanent Pixabay `cdn.pixabay.com` cover with theme-based image queries, adds
+  it to `src/data/blogs.json`, refreshes `public/sitemap.xml`, then commits and
+  pushes (Vercel auto-deploys). Keys are local `.env` only: `GROQ_API_KEY`,
+  `PIXABAY_API_KEY`, optional `GOOGLE_API_KEY` + `GOOGLE_CX` (Google closed
+  Custom Search JSON API to new customers — 403 falls back to RSS).
+  `.github/workflows/daily-blog.yml` runs it every Mon/Wed/Fri at 10:00 AM IST
+  (`30 4 * * 1,3,5` UTC) via repository secrets and supports manual
+  `workflow_dispatch` (topic + dry-run). Never publishes from admin AI buttons.

@@ -1,0 +1,76 @@
+name: Auto Blog (Mon, Wed, Fri)
+
+on:
+  schedule:
+    # 04:30 UTC = 10:00 AM IST, every Monday, Wednesday and Friday.
+    # GitHub may start scheduled runs a few minutes late; the workflow itself
+    # is safe to run again (duplicate titles are rejected and a failed run
+    # does not change blogs.json).
+    - cron: "30 4 * * 1,3,5"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional topic (leave empty to find a fresh topic)"
+        required: false
+        default: ""
+      dry_run:
+        description: "Generate and print only (do not write or push)"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-blog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Optional PAT secret: use it if Vercel should receive a push event
+          # from your own account. Without it, the default GITHUB_TOKEN works.
+          token: ${{ secrets.BLOG_PUSH_TOKEN || secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Generate and publish blog
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GOOGLE_CX: ${{ secrets.GOOGLE_CX }}
+          VITE_SITE_URL: ${{ vars.VITE_SITE_URL }}
+          INPUT_TOPIC: ${{ inputs.topic }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          args=()
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ -n "$INPUT_TOPIC" ]; then
+            args+=(--topic "$INPUT_TOPIC")
+          fi
+
+          if [ "${#args[@]}" -gt 0 ]; then
+            node scripts/auto-blog.mjs "${args[@]}"
+          else
+            node scripts/auto-blog.mjs
+          fi

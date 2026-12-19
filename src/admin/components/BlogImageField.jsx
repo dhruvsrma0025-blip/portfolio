@@ -30,6 +30,40 @@ export default function BlogImageField({
   const [checking, setChecking] = useState(false);
   const [broken, setBroken] = useState(false);
   const [sizeNote, setSizeNote] = useState("");
+  // Pixabay search
+  const [pixQuery, setPixQuery] = useState("");
+  const [pixImages, setPixImages] = useState([]);
+  const [pixBusy, setPixBusy] = useState(false);
+  const [pixError, setPixError] = useState("");
+  const [pixConfigured, setPixConfigured] = useState(true);
+
+  async function searchPixabay() {
+    const q = pixQuery.trim();
+    if (!q) return;
+    setPixBusy(true);
+    setPixError("");
+    try {
+      const data = await api.get(`/admin/blogs/images/search?q=${encodeURIComponent(q)}`);
+      setPixConfigured(data?.configured !== false);
+      setPixImages(Array.isArray(data?.images) ? data.images : []);
+      if (data?.configured === false) setPixError("Pixabay isn't configured on the server (PIXABAY_API_KEY).");
+    } catch (err) {
+      setPixError(err.message || "Pixabay search failed.");
+      setPixImages([]);
+    } finally {
+      setPixBusy(false);
+    }
+  }
+
+  function pickPixabay(img) {
+    onChange(img.url);
+    setBroken(false);
+    // Suggest alt text from Pixabay tags; user can edit. Never left blank silently.
+    if (typeof onAltChange === "function" && !alt?.trim()) {
+      const suggestion = (img.tags || "").split(",").map((t) => t.trim()).filter(Boolean).slice(0, 8).join(", ");
+      onAltChange(suggestion || `Pixabay image${img.user ? ` by ${img.user}` : ""}`);
+    }
+  }
 
   async function handleFile(event) {
     const file = event.target.files?.[0];
@@ -122,6 +156,9 @@ export default function BlogImageField({
         <button type="button" role="tab" aria-selected={tab === "link"} className={`adm-btn adm-btn-ghost adm-btn-sm ${tab === "link" ? "is-active" : ""}`} onClick={() => setTab("link")} disabled={disabled}>
           Paste image link
         </button>
+        <button type="button" role="tab" aria-selected={tab === "pixabay"} className={`adm-btn adm-btn-ghost adm-btn-sm ${tab === "pixabay" ? "is-active" : ""}`} onClick={() => setTab("pixabay")} disabled={disabled}>
+          Search Pixabay
+        </button>
       </div>
 
       {tab === "upload" ? (
@@ -135,7 +172,7 @@ export default function BlogImageField({
             Only JPG, PNG or WEBP. Made smaller automatically before uploading (target under {BLOG_IMAGE_MAX_KB} KB; 5 MB max). Best cover size {COVER_MAX_WIDTH} × {COVER_MAX_HEIGHT}.
           </p>
         </div>
-      ) : (
+      ) : tab === "link" ? (
         <div className="adm-blog-image-panel">
           <div className="adm-blog-image-link-row">
             <input
@@ -153,6 +190,45 @@ export default function BlogImageField({
           </div>
           <p className="adm-help">
             Link must start with https:// and open only the image, not a full web page (right-click image → “Copy image address”). We check it is really an image and show a preview. The image is not downloaded or stored; only the link is saved. Use your own photos or free sites (Unsplash, Pexels, Pixabay). If the other site removes it, a placeholder is shown.
+          </p>
+        </div>
+      ) : (
+        <div className="adm-blog-image-panel">
+          <div className="adm-blog-image-link-row">
+            <input
+              className="adm-input"
+              type="text"
+              placeholder="Search free Pixabay images… e.g. portfolio, marketing, code"
+              value={pixQuery}
+              onChange={(event) => setPixQuery(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); searchPixabay(); } }}
+              disabled={disabled || pixBusy}
+            />
+            <button type="button" className="adm-btn adm-btn-ghost adm-btn-sm" onClick={searchPixabay} disabled={disabled || pixBusy || !pixQuery.trim()}>
+              {pixBusy ? <Loader2 className="adm-spin" size={14} /> : null} Search
+            </button>
+          </div>
+          {!pixConfigured ? <p className="adm-help">Pixabay isn't configured on the server.</p> : null}
+          {pixError ? <p className="adm-error">{pixError}</p> : null}
+          {pixImages.length ? (
+            <div className="adm-pixabay-grid" role="list">
+              {pixImages.map((img) => (
+                <button
+                  type="button"
+                  key={img.id}
+                  className="adm-pixabay-item"
+                  role="listitem"
+                  title={img.tags || "Pixabay image"}
+                  onClick={() => pickPixabay(img)}
+                  disabled={disabled}
+                >
+                  <img src={img.thumb || img.url} alt={img.tags || "Pixabay image"} loading="lazy" />
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <p className="adm-help">
+            Free images from <a href="https://pixabay.com" target="_blank" rel="noreferrer">Pixabay</a>. Only the image link is saved, nothing is downloaded. Alt text is still required — review the suggestion. Safe-search is on.
           </p>
         </div>
       )}

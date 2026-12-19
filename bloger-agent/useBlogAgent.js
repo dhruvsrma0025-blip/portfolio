@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "../../lib/api";
+import { api } from "../src/lib/api";
 
 /** Build the Blog Agent input from current form state (Part 2 fields). */
 export function agentPayload(form) {
   return {
+    // Which blog this targets; server falls back to BLOG_ID env when absent.
+    blogId: form.id ?? form.blogId ?? "",
     focusKeyword: form.focusKeyword || "",
     experienceNotes: (form.experienceNotes || []).filter(Boolean),
     targetReader: form.targetReader || "",

@@ -15,7 +15,8 @@
  */
 
 import { BLOG_CATEGORIES, BLOG_LANGUAGES, BLOG_LIMITS, slugify } from "../src/lib/blogRules.js";
-import { fail } from "./validation.js";
+import { BLOG_ID } from "../server/config.js";
+import { fail } from "../server/validation.js";
 
 const API_KEY = process.env.BLOG_AGENT_API_KEY || "";
 const BASE_URL = (process.env.BLOG_AGENT_BASE_URL || "https://api.openai.com/v1").replace(/\/+$/, "");
@@ -28,7 +29,8 @@ export function isBlogAgentConfigured() {
 
 export function blogAgentStatus() {
   // Never expose the API key (or provider endpoint); just whether AI is ready.
-  return { configured: isBlogAgentConfigured() };
+  // blogId is a public route id, not a secret; null when unset.
+  return { configured: isBlogAgentConfigured(), blogId: BLOG_ID || null };
 }
 
 // ---------------------------------------------------------------------------
@@ -109,7 +111,16 @@ export function agentContext(body, publishedSlugs = []) {
     approvedOutline: Array.isArray(input.approvedOutline) ? input.approvedOutline.slice(0, 30) : [],
     publishedLinks,
     authorName: str(input.authorName ?? current.authorName, 120),
+    // Which blog this targets. Request value wins; otherwise BLOG_ID env; else "".
+    blogId: requestBlogId(input, current) || BLOG_ID,
   };
+}
+
+/** Pull a blog id from the request (top-level or current), as a trimmed string. */
+function requestBlogId(input, current) {
+  const raw = input.blogId ?? input.id ?? current.blogId ?? current.id;
+  if (raw === undefined || raw === null) return "";
+  return String(raw).trim().slice(0, 60);
 }
 
 // ---------------------------------------------------------------------------
@@ -153,6 +164,7 @@ ${JSON.stringify(
       language: ctx.language,
       category: ctx.category,
       authorName: ctx.authorName,
+      ...(ctx.blogId ? { currentBlogId: ctx.blogId } : {}),
       ...(ctx.title ? { currentTitle: ctx.title } : {}),
       ...(ctx.slug ? { currentSlug: ctx.slug } : {}),
       ...(ctx.metaTitle ? { currentMetaTitle: ctx.metaTitle } : {}),

@@ -78,6 +78,14 @@ export const SUPABASE_SERVICE_KEY = (
 ).trim();
 export const isSupabaseEnabled = Boolean(SUPABASE_URL && SUPABASE_SERVICE_KEY);
 
+// Pixabay image search (server-only; free images, only the image link is
+// stored, never image data). Never prefix with VITE_.
+export const PIXABAY_API_KEY = (process.env.PIXABAY_API_KEY || "").trim();
+
+// Optional default blog id for Blog Agent targeting. Server-only; not a secret
+// (blog ids are already used in public /blog/:slug URLs) but kept off VITE_.
+export const BLOG_ID = (process.env.BLOG_ID || "").trim();
+
 export function ensureRuntimeDirs() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   fs.mkdirSync(UPLOADS_DIR, { recursive: true });
