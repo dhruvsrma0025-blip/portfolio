@@ -154,7 +154,9 @@ generates them automatically.
 2. Asks **Groq** for a JSON post: `title`, `tag`, `description` (two lines),
    `slug`, `content` (Markdown, written in Roman-script Hinglish).
 3. Fetches a relevant cover image from **Pixabay** and stores a permanent
-   `cdn.pixabay.com` URL.
+   `cdn.pixabay.com` URL. It skips any photo already used as a cover on another
+   card (matching Pixabay photos regardless of size suffix), so every blog card
+   gets a distinct image.
 4. Adds the post to `src/data/blogs.json` (fields: `title`, `tag`,
    `description`, `image`, `date`, `slug`, `content`) and refreshes
    `public/sitemap.xml`.

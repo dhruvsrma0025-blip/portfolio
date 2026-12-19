@@ -229,7 +229,8 @@ Remove the test database and uploads directory when finished.
 - **Standalone Auto Blog Agent**: `scripts/auto-blog.mjs` (Node built-ins) picks
   a fresh niche topic (Google Custom Search if working, else Google Trends +
   Google News RSS + fallback list), writes the Hinglish post with Groq, picks a
-  permanent Pixabay `cdn.pixabay.com` cover with theme-based image queries, adds
+  permanent Pixabay `cdn.pixabay.com` cover with theme-based image queries that
+  skips photos already used by existing cards (size-normalized URL keys), adds
   it to `src/data/blogs.json`, refreshes `public/sitemap.xml`, then commits and
   pushes (Vercel auto-deploys). Keys are local `.env` only: `GROQ_API_KEY`,
   `PIXABAY_API_KEY`, optional `GOOGLE_API_KEY` + `GOOGLE_CX` (Google closed

@@ -1083,6 +1083,24 @@ function pixabayCdnCandidates(hit) {
   ];
 }
 
+// Normalize an image URL to a stable identity so two sizes of the same
+// Pixabay photo (for example `_1280.jpg` and `_640.jpg`) count as the same
+// cover. Local images keep their path.
+function imageKey(url) {
+  const value = String(url ?? "").trim();
+  if (!value) return "";
+  try {
+    const parsed = new URL(value, "https://local.invalid");
+    let pathname = parsed.pathname.toLowerCase();
+    if (parsed.hostname.toLowerCase() === "cdn.pixabay.com") {
+      pathname = pathname.replace(/_[0-9]+(\.[a-z0-9]+)$/, "$1");
+    }
+    return `${parsed.hostname.toLowerCase()}${pathname}`;
+  } catch {
+    return value.toLowerCase();
+  }
+}
+
 const IMAGE_STOP_WORDS = new Set([
   "best",
   "top",
@@ -1186,7 +1204,7 @@ function buildImageQueries(topic, tag = "") {
   return [...new Set(queries.filter(Boolean))].slice(0, 4);
 }
 
-async function searchPixabayImage(query, topic) {
+async function searchPixabayImage(query, topic, usedKeys = new Set()) {
   try {
     const url = new URL("https://pixabay.com/api/");
     url.searchParams.set("key", PIXABAY_API_KEY);
@@ -1194,7 +1212,7 @@ async function searchPixabayImage(query, topic) {
     url.searchParams.set("image_type", "photo");
     url.searchParams.set("orientation", "horizontal");
     url.searchParams.set("safesearch", "true");
-    url.searchParams.set("per_page", "5");
+    url.searchParams.set("per_page", "20");
     url.searchParams.set("page", "1");
 
     const response = await fetchWithTimeout(url, {}, 30000);
@@ -1205,7 +1223,12 @@ async function searchPixabayImage(query, topic) {
     const hits = Array.isArray(data.hits) ? data.hits : [];
 
     for (const hit of hits) {
-      for (const candidate of pixabayCdnCandidates(hit)) {
+      const candidates = pixabayCdnCandidates(hit);
+      if (!candidates.length) continue;
+      // Every size of one Pixabay photo shares the same key, so skip any hit
+      // whose photo is already used as a cover on another card.
+      if (usedKeys.has(imageKey(candidates[0]))) continue;
+      for (const candidate of candidates) {
         if (await isImageUrl(candidate)) {
           return {
             url: candidate,
@@ -1222,7 +1245,11 @@ async function searchPixabayImage(query, topic) {
   return null;
 }
 
-async function findCoverImage(topic, tag = "") {
+async function findCoverImage(topic, tag = "", existingImages = []) {
+  const usedKeys = new Set(
+    existingImages.map((url) => imageKey(url)).filter(Boolean),
+  );
+
   if (!PIXABAY_API_KEY) {
     warn("PIXABAY_API_KEY is missing; using the placeholder cover image.");
     return {
@@ -1232,11 +1259,11 @@ async function findCoverImage(topic, tag = "") {
   }
 
   for (const query of buildImageQueries(topic, tag)) {
-    const image = await searchPixabayImage(query, topic);
+    const image = await searchPixabayImage(query, topic, usedKeys);
     if (image) return image;
   }
 
-  warn("No usable Pixabay image found; using the placeholder cover image.");
+  warn("No unused Pixabay image found; using the placeholder cover image.");
   return {
     url: "/img/blog-placeholder.svg",
     alt: clampText(`Cover image for ${topic}`, 140),
@@ -1372,7 +1399,11 @@ async function main() {
 
   const generated = await generateBlogPost(topic, existingTitles);
 
-  const cover = await findCoverImage(topic.topic, generated.tag);
+  const cover = await findCoverImage(
+    topic.topic,
+    generated.tag,
+    existingPosts.map((post) => post.image),
+  );
   log(`Cover image: ${cover.url}`);
 
   const post = {
