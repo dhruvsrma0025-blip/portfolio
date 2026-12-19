@@ -240,13 +240,25 @@ Setup:
    - `PIXABAY_API_KEY`
    - `GOOGLE_API_KEY`
    - `GOOGLE_CX`
-3. Optional repository **variables**: `GROQ_MODEL`, `VITE_SITE_URL`.
+3. Optional repository **variables**: `GROQ_MODEL`, `VITE_SITE_URL`,
+   `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 4. Optional repository **secret** `BLOG_PUSH_TOKEN`: a fine-grained PAT with
    `contents: write`. Use it if branch protection blocks the default
    `GITHUB_TOKEN` or if Vercel does not receive push events from the Actions
    bot. The workflow automatically prefers it when present.
-5. Run the workflow manually once to verify. After that, the Mon/Wed/Fri
-   schedule commits the new post and Vercel auto-deploys it.
+5. Deploying to Vercel after each run (choose one):
+   - **Vercel Git integration (recommended):** in Vercel → project `portfolio`
+     → **Settings → Git**, connect `dhruvsrma0025-blip/portfolio`. Every push
+     then deploys automatically (this project is not Git-connected yet).
+   - **Or via the workflow:** create a token at
+     <https://vercel.com/account/tokens>, add it as the repository secret
+     `VERCEL_TOKEN`, and add repository variables `VERCEL_ORG_ID` and
+     `VERCEL_PROJECT_ID` (values are in `.vercel/project.json` after
+     `vercel link`). The workflow's **Deploy to Vercel** step then runs
+     `vercel deploy --prod` after the blog commit; if `VERCEL_TOKEN` is empty
+     the step is skipped with a message.
+6. Run the workflow manually once to verify. After that, the Mon/Wed/Fri
+   schedule commits the new post and deploys it.
 
 The `GOOGLE_API_KEY` and `GOOGLE_CX` secrets are optional: if they are missing or
 return `403` (Google closed Custom Search to new customers), the agent switches

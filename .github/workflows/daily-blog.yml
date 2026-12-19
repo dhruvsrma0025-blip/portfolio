@@ -74,3 +74,20 @@ jobs:
           else
             node scripts/auto-blog.mjs
           fi
+
+      - name: Deploy to Vercel
+        # Runs after the blog commit. Skipped on manual dry-runs and when the
+        # optional VERCEL_TOKEN secret is not configured.
+        if: ${{ github.event_name == 'schedule' || inputs.dry_run != true }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+        run: |
+          set -euo pipefail
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "VERCEL_TOKEN secret is not set; skipping deploy."
+            echo "Add VERCEL_TOKEN from https://vercel.com/account/tokens or connect this repo in Vercel Git settings."
+            exit 0
+          fi
+          npx --yes vercel@latest deploy --prod --yes --token="$VERCEL_TOKEN"

@@ -236,4 +236,8 @@ Remove the test database and uploads directory when finished.
   Custom Search JSON API to new customers — 403 falls back to RSS).
   `.github/workflows/daily-blog.yml` runs it every Mon/Wed/Fri at 10:00 AM IST
   (`30 4 * * 1,3,5` UTC) via repository secrets and supports manual
-  `workflow_dispatch` (topic + dry-run). Never publishes from admin AI buttons.
+  `workflow_dispatch` (topic + dry-run). After the commit it runs an optional
+  `vercel deploy --prod` step when the `VERCEL_TOKEN` secret and
+  `VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` variables exist (otherwise it prints a
+  skip message; connect the repo in Vercel Git settings as the alternative).
+  Never publishes from admin AI buttons.
