@@ -162,8 +162,8 @@ generates them automatically.
 
 Existing titles/slugs are checked before and after generation, so the agent
 does not repeat old posts. The public `/blog` and `/blog/:slug` pages render
-cards from `src/data/blogs.json`. The older cards (Burger Rush, Fly High
-Consultancy, Snake Game and Vishwas Sanitary Website) are in that JSON too.
+cards from `src/data/blogs.json`. The older cards (Snake Game and Vishwas
+Sanitary Website) are in that JSON too.
 
 ### 1. Add the keys to `.env`
 
